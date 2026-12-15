@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, Phone, ShieldCheck } from "lucide-react"
+import { ArrowLeft, ShieldCheck } from "lucide-react"
+import { BangladeshPhoneInput } from "@/components/auth/bangladesh-phone-input"
 import { LoginForm } from "@/components/auth/login-form"
 import { PasswordField } from "@/components/auth/password-field"
 import { Badge } from "@/components/ui/badge"
@@ -11,7 +12,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = {
   title: "Log In | Community Hub",
@@ -45,22 +45,12 @@ export default function LoginPage() {
 
           <CardContent className="space-y-4 px-6 pb-6 sm:px-8 sm:pb-8">
             <LoginForm>
-              <div className="relative">
-                <Phone
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
-                />
-                <Input
-                  autoComplete="tel"
-                  aria-label="Mobile number"
-                  className="pl-11 shadow-none"
-                  id="mobile"
-                  name="mobile"
-                  placeholder="Enter your mobile number"
-                  required
-                  type="tel"
-                />
-              </div>
+              <BangladeshPhoneInput
+                id="mobile"
+                label="Mobile number"
+                name="mobile"
+                placeholder="Enter your mobile number"
+              />
 
               <div className="space-y-2">
                 <PasswordField

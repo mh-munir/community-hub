@@ -1,12 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import {
-  ArrowLeft,
-  Phone,
-  ShieldCheck,
-  Ticket,
-  UserRound,
-} from "lucide-react"
+import { ArrowLeft, ShieldCheck, Ticket, UserRound } from "lucide-react"
+import { BangladeshPhoneInput } from "@/components/auth/bangladesh-phone-input"
 import { PasswordField } from "@/components/auth/password-field"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -83,22 +78,12 @@ export default function RegisterPage() {
                 />
               </div>
 
-              <div className="relative">
-                <Phone
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
-                />
-                <Input
-                  autoComplete="tel"
-                  aria-label="Phone number"
-                  className="pl-11 shadow-none"
-                  id="phone"
-                  name="phone"
-                  placeholder="Enter your phone number"
-                  required
-                  type="tel"
-                />
-              </div>
+              <BangladeshPhoneInput
+                id="phone"
+                label="Phone number"
+                name="phone"
+                placeholder="Enter your phone number"
+              />
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <PasswordField
