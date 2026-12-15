@@ -19,7 +19,31 @@ def normalize_phone(value: str) -> str:
     phone = re.sub(r"[\s().-]", "", value.strip())
     if not re.fullmatch(r"\+?[0-9]{7,15}", phone):
         raise ValueError("Enter a valid phone number.")
+
+    digits = phone[1:] if phone.startswith("+") else phone
+    if digits.startswith("880"):
+        national_number = digits[3:]
+        if len(national_number) == 11 and national_number.startswith("01"):
+            return national_number
+        if len(national_number) == 10 and national_number.startswith("1"):
+            return f"0{national_number}"
+
     return phone
+
+
+def phone_lookup_values(value: str) -> tuple[str, ...]:
+    phone = normalize_phone(value)
+    if len(phone) != 11 or not phone.startswith("01"):
+        return (phone,)
+
+    subscriber_number = phone[1:]
+    return (
+        phone,
+        f"+880{subscriber_number}",
+        f"880{subscriber_number}",
+        f"+880{phone}",
+        f"880{phone}",
+    )
 
 
 class RegisterRequest(BaseModel):

@@ -9,8 +9,6 @@ import {
   Copy,
   Network,
   Package,
-  ShoppingBag,
-  UsersRound,
   Wallet,
   type LucideIcon,
 } from "lucide-react"
@@ -28,7 +26,6 @@ import {
   type PurchaseOrder,
   type ReferralSummary,
 } from "@/lib/commerce-api"
-import { formatMemberDate } from "@/lib/member-utils"
 
 function formatTaka(amount: string | undefined) {
   const value = Number(amount)
@@ -38,12 +35,6 @@ function formatTaka(amount: string | undefined) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`
-}
-
-function getOrderStatusStyles(status: PurchaseOrder["status"]) {
-  if (status === "approved") return "bg-[#eaf6ed] text-[#278344]"
-  if (status === "rejected") return "bg-red-50 text-red-700"
-  return "bg-[#fff4dc] text-[#a66a08]"
 }
 
 function MetricCard({
@@ -163,7 +154,6 @@ export default function DashboardPage() {
   const pendingOrders = orders.filter(
     (order) => order.status === "pending_review",
   ).length
-  const recentOrders = orders.slice(0, 3)
 
   return (
     <section aria-labelledby="overview-title">
@@ -179,8 +169,7 @@ export default function DashboardPage() {
             Welcome{user ? `, ${user.full_name}` : ""}
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[#758078]">
-            Review your wallet, membership, referral network, and recent orders
-            from one place.
+            Review your wallet, membership, and referral network from one place.
           </p>
         </div>
         <Link
@@ -398,145 +387,8 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border-0 bg-white py-0 shadow-sm ring-1 ring-[#e9eee8]">
-          <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-[#edf0ec] px-5 py-5 sm:px-6">
-            <div>
-              <CardTitle className="text-lg font-bold text-[#2c3b30]">
-                Recent orders
-              </CardTitle>
-              <CardDescription className="mt-1 text-xs leading-5 text-[#849087]">
-                Latest purchases and payment review status
-              </CardDescription>
-            </div>
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#edf1ff] text-[#5265b9]">
-              <ShoppingBag aria-hidden="true" className="size-5" />
-            </span>
-          </CardHeader>
-          <CardContent className="p-5 sm:p-6">
-            {isOverviewLoading ? (
-              <p aria-live="polite" className="text-sm text-[#849087]">
-                Loading your orders...
-              </p>
-            ) : !ordersLoaded ? (
-              <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
-                Order information could not be loaded.
-              </p>
-            ) : recentOrders.length > 0 ? (
-              <ul className="space-y-3">
-                {recentOrders.map((order) => (
-                  <li
-                    className="flex items-center gap-3 rounded-xl border border-[#edf0ec] p-3"
-                    key={order.id}
-                  >
-                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#f5f8f3] text-[#43824e]">
-                      <ShoppingBag aria-hidden="true" className="size-4" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-[#35433a]">
-                        Order #{order.id} · {order.order_type}
-                      </span>
-                      <span className="mt-1 block text-xs text-[#849087]">
-                        {formatMemberDate(order.created_at, true)}
-                      </span>
-                    </span>
-                    <span className="text-right">
-                      <span className="block text-sm font-bold text-[#35433a]">
-                        {formatTaka(order.total_amount)}
-                      </span>
-                      <span
-                        className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${getOrderStatusStyles(order.status)}`}
-                      >
-                        {order.status === "pending_review"
-                          ? "Pending"
-                          : order.status === "approved"
-                            ? "Approved"
-                            : "Rejected"}
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="rounded-xl bg-[#f8faf7] p-4 text-sm text-[#758078]">
-                No orders submitted yet.
-              </div>
-            )}
-            <Link
-              className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#278344] hover:text-[#1f6935]"
-              href="/dashboard/orders"
-            >
-              View all orders
-              <ArrowUpRight aria-hidden="true" className="size-4" />
-            </Link>
-          </CardContent>
-        </Card>
       </div>
 
-      <Card className="mt-5 rounded-2xl border-0 bg-white py-0 shadow-sm ring-1 ring-[#e9eee8]">
-        <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-[#edf0ec] px-5 py-5 sm:px-6">
-          <div>
-            <CardTitle className="text-lg font-bold text-[#2c3b30]">
-              Referral generations
-            </CardTitle>
-            <CardDescription className="mt-1 text-xs leading-5 text-[#849087]">
-              Team size and your verified earnings at each level
-            </CardDescription>
-          </div>
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#eaf6ed] text-[#278344]">
-            <UsersRound aria-hidden="true" className="size-5" />
-          </span>
-        </CardHeader>
-        <CardContent className="overflow-x-auto p-5 sm:p-6">
-          <table className="w-full min-w-130 text-left text-sm">
-            <thead>
-              <tr className="border-b border-[#edf0ec] text-xs uppercase tracking-wide text-[#849087]">
-                <th className="py-3 pr-4 font-semibold">Generation</th>
-                <th className="py-3 pr-4 font-semibold">Members</th>
-                <th className="py-3 font-semibold">Earnings</th>
-              </tr>
-            </thead>
-            <tbody>
-              {referralSummary?.generations.map((generation) => (
-                <tr
-                  className="border-b border-[#f0f3ef] last:border-0"
-                  key={generation.generation}
-                >
-                  <td className="py-3 pr-4 font-semibold text-[#35433a]">
-                    Generation {generation.generation}
-                  </td>
-                  <td className="py-3 pr-4 text-[#667269]">
-                    {generation.member_count}
-                  </td>
-                  <td className="py-3 font-semibold tabular-nums text-[#278344]">
-                    {formatTaka(generation.earnings)}
-                  </td>
-                </tr>
-              ))}
-              {isOverviewLoading && (
-                <tr>
-                  <td className="py-4 text-[#849087]" colSpan={3}>
-                    Loading referral generations...
-                  </td>
-                </tr>
-              )}
-              {!isOverviewLoading && !referralSummary && (
-                <tr>
-                  <td className="py-4 text-[#849087]" colSpan={3}>
-                    Referral generation data is unavailable.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-          <Link
-            className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#278344] hover:text-[#1f6935]"
-            href="/dashboard/referrals"
-          >
-            Open full referral report
-            <ArrowUpRight aria-hidden="true" className="size-4" />
-          </Link>
-        </CardContent>
-      </Card>
     </section>
   )
 }

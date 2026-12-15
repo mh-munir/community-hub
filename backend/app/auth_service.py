@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.config import settings
 from app.models import User, UserSession
-from app.schemas import LoginRequest, RegisterRequest
+from app.schemas import LoginRequest, RegisterRequest, phone_lookup_values
 from app.security import (
     hash_password,
     hash_session_token,
@@ -24,7 +24,10 @@ class InvalidReferralCodeError(Exception):
 
 
 def register_user(db: Session, request: RegisterRequest) -> tuple[User, str]:
-    existing_user_id = db.scalar(select(User.id).where(User.phone == request.phone))
+    phone_values = phone_lookup_values(request.phone)
+    existing_user_id = db.scalar(
+        select(User.id).where(User.phone.in_(phone_values))
+    )
     if existing_user_id is not None:
         raise DuplicatePhoneError
 
@@ -60,7 +63,9 @@ def register_user(db: Session, request: RegisterRequest) -> tuple[User, str]:
         db.commit()
     except IntegrityError as exc:
         db.rollback()
-        existing_user_id = db.scalar(select(User.id).where(User.phone == request.phone))
+        existing_user_id = db.scalar(
+            select(User.id).where(User.phone.in_(phone_values))
+        )
         if existing_user_id is not None:
             raise DuplicatePhoneError from exc
         raise
@@ -73,8 +78,16 @@ def authenticate_user(
     db: Session,
     request: LoginRequest,
 ) -> tuple[User, str] | None:
-    user = db.scalar(select(User).where(User.phone == request.phone))
-    if user is None or not verify_password(request.password, user.password_hash):
+    users = db.scalars(
+        select(User)
+        .where(User.phone.in_(phone_lookup_values(request.phone)))
+        .limit(2)
+    ).all()
+    if len(users) != 1:
+        return None
+
+    user = users[0]
+    if not verify_password(request.password, user.password_hash):
         return None
 
     token = new_session_token()

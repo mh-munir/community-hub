@@ -24,7 +24,7 @@ from app.database import (
     ensure_wallet_balance_column,
 )
 from app.models import UserSession
-from app.schemas import LoginRequest, RegisterRequest, UserResponse
+from app.schemas import LoginRequest, RegisterRequest, UserResponse, normalize_phone
 from app.security import verify_password
 
 
@@ -66,6 +66,14 @@ class AuthServiceTests(unittest.TestCase):
         self.assertIn("http://localhost:3000", settings.cors_origins)
         self.assertIn("https://communityhubbd.com", settings.cors_origins)
         self.assertIn("https://www.communityhubbd.com", settings.cors_origins)
+
+    def test_phone_formats_normalize_to_legacy_local_number(self) -> None:
+        expected_phone = "01812345678"
+
+        self.assertEqual(normalize_phone(expected_phone), expected_phone)
+        self.assertEqual(normalize_phone("+8801812345678"), expected_phone)
+        self.assertEqual(normalize_phone("8801812345678"), expected_phone)
+        self.assertEqual(normalize_phone("+88001812345678"), expected_phone)
 
     def test_registration_hashes_password_and_creates_private_session(self) -> None:
         request = self.register_request()
@@ -160,12 +168,36 @@ class AuthServiceTests(unittest.TestCase):
         self.assertIsNotNone(correct_password)
         if correct_password is not None:
             user, token = correct_password
-            self.assertEqual(user.phone, "+8801712345678")
+            self.assertEqual(user.phone, "01712345678")
             self.assertEqual(get_user_for_session(self.db, token), user)
+
+    def test_login_accepts_legacy_international_phone_storage(self) -> None:
+        user, _ = register_user(self.db, self.register_request())
+        user.phone = "+8801712345678"
+        self.db.commit()
+
+        result = authenticate_user(
+            self.db,
+            LoginRequest(phone="01712 345 678", password="safe-password-123"),
+        )
+
+        self.assertIsNotNone(result)
+        if result is not None:
+            authenticated_user, _ = result
+            self.assertEqual(authenticated_user.id, user.id)
 
     def test_registration_rejects_duplicate_phone(self) -> None:
         request = self.register_request()
         register_user(self.db, request)
+
+        with self.assertRaises(DuplicatePhoneError):
+            register_user(self.db, request)
+
+    def test_registration_rejects_legacy_international_phone_duplicate(self) -> None:
+        request = self.register_request()
+        user, _ = register_user(self.db, request)
+        user.phone = "+8801712345678"
+        self.db.commit()
 
         with self.assertRaises(DuplicatePhoneError):
             register_user(self.db, request)

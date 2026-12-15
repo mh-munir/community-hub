@@ -7,10 +7,10 @@ import {
   useState,
   type ReactNode,
 } from "react"
+import Image from "next/image"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import {
-  ArrowUpRight,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -18,7 +18,6 @@ import {
   Package,
   Share2,
   ShoppingBag,
-  Sprout,
   UserRound,
   Wallet,
 } from "lucide-react"
@@ -180,13 +179,19 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     <DashboardContext.Provider value={{ user, isLoading }}>
       <div className="min-h-screen bg-[#f6f8f5]">
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-65 flex-col border-r border-[#e7ece6] bg-white lg:flex">
-          <Link className="flex items-center gap-3 px-6 py-7" href="/">
-            <span className="grid size-10 place-items-center rounded-2xl bg-[#eaf6ed] text-[#278344]">
-              <Sprout aria-hidden="true" className="size-5" />
-            </span>
-            <span className="font-heading text-lg font-bold tracking-tight text-[#23372a]">
-              Community Hub
-            </span>
+          <Link
+            aria-label="Community Hub home"
+            className="flex items-center px-6 py-5"
+            href="/"
+          >
+            <Image
+              alt="Community Hub"
+              className="h-auto w-40"
+              height={100}
+              priority
+              src="/community-hub-sidebar-logo.png"
+              width={263}
+            />
           </Link>
 
           <p className="px-6 pb-3 pt-5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#929c93]">
@@ -218,26 +223,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="mt-auto p-4">
-            <div className="rounded-2xl bg-[#f4f8f2] p-4">
-              <span className="grid size-9 place-items-center rounded-xl bg-white text-[#278344] shadow-sm">
-                <Sprout aria-hidden="true" className="size-4" />
-              </span>
-              <p className="mt-3 text-sm font-bold text-[#2c3c30]">
-                Grow together
-              </p>
-              <p className="mt-1 text-xs leading-5 text-[#758078]">
-                Discover ideas and opportunities across the community.
-              </p>
-              <Link
-                className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#278344] hover:text-[#1f6935]"
-                href="/"
-              >
-                Explore Community
-                <ArrowUpRight aria-hidden="true" className="size-3.5" />
-              </Link>
-            </div>
             <Button
-              className="mt-3 w-full justify-start gap-3 px-3.5 text-[#68746a]"
+              className="w-full justify-start gap-3 px-3.5 text-[#68746a]"
               disabled={isLoggingOut}
               onClick={handleLogout}
               type="button"
@@ -267,18 +254,18 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                 className="w-65 border-r border-[#e7ece6] p-0"
                 side="left"
               >
-                <div className="flex items-center gap-3 border-b border-[#e7ece6] px-5 py-5 pr-14">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-[#eaf6ed] text-[#278344]">
-                    <Sprout aria-hidden="true" className="size-5" />
-                  </span>
-                  <div>
-                    <SheetTitle className="text-base text-[#23372a]">
-                      Community Hub
-                    </SheetTitle>
-                    <SheetDescription className="mt-1 text-xs">
-                      Dashboard navigation
-                    </SheetDescription>
-                  </div>
+                <div className="border-b border-[#e7ece6] px-5 py-5 pr-14">
+                  <Image
+                    alt="Community Hub"
+                    className="h-auto w-36"
+                    height={100}
+                    src="/community-hub-sidebar-logo.png"
+                    width={263}
+                  />
+                  <SheetTitle className="sr-only">Community Hub</SheetTitle>
+                  <SheetDescription className="sr-only">
+                    Dashboard navigation
+                  </SheetDescription>
                 </div>
                 <p className="px-6 pb-3 pt-5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#929c93]">
                   Workspace
@@ -321,13 +308,19 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                 </div>
               </SheetContent>
             </Sheet>
-            <Link className="flex items-center gap-2.5 lg:hidden" href="/">
-              <span className="grid size-9 place-items-center rounded-xl bg-[#eaf6ed] text-[#278344]">
-                <Sprout aria-hidden="true" className="size-5" />
-              </span>
-              <span className="font-heading text-sm font-bold text-[#23372a]">
-                Community Hub
-              </span>
+            <Link
+              aria-label="Community Hub home"
+              className="flex items-center lg:hidden"
+              href="/"
+            >
+              <Image
+                alt="Community Hub"
+                className="h-auto w-28"
+                height={100}
+                priority
+                src="/community-hub-sidebar-logo.png"
+                width={263}
+              />
             </Link>
             <div className="hidden lg:block">
               <p className="text-sm font-semibold text-[#334238]">
