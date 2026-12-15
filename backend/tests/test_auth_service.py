@@ -17,6 +17,7 @@ from app.auth_service import (
 )
 from app.database import (
     Base,
+    build_database_url,
     ensure_purchase_order_review_note_column,
     ensure_referral_columns,
     ensure_wallet_balance_column,
@@ -44,6 +45,17 @@ class AuthServiceTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.db.close()
         self.engine.dispose()
+
+    def test_database_url_accepts_raw_special_characters_in_password(self) -> None:
+        database_url = build_database_url(
+            "postgresql+psycopg://db-user:p@ss%word@db.example.com:6543/postgres"
+            "?sslmode=require"
+        )
+
+        self.assertEqual(database_url.host, "db.example.com")
+        self.assertEqual(database_url.port, 6543)
+        self.assertEqual(database_url.password, "p@ss%word")
+        self.assertEqual(database_url.query["sslmode"], "require")
 
     def test_registration_hashes_password_and_creates_private_session(self) -> None:
         request = self.register_request()

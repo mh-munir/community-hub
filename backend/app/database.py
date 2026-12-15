@@ -1,17 +1,39 @@
 from collections.abc import Generator
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 from sqlalchemy import create_engine, inspect, text
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Engine, URL
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import settings
+
+
+def build_database_url(database_url: str) -> URL | str:
+    parsed = urlsplit(database_url)
+    if parsed.scheme not in {"postgresql", "postgresql+psycopg"}:
+        return database_url
+    if parsed.hostname is None:
+        raise ValueError("DATABASE_URL must include a PostgreSQL host.")
+
+    return URL.create(
+        drivername=parsed.scheme,
+        username=unquote(parsed.username) if parsed.username is not None else None,
+        password=unquote(parsed.password) if parsed.password is not None else None,
+        host=parsed.hostname,
+        port=parsed.port,
+        database=unquote(parsed.path.lstrip("/")) or None,
+        query=dict(parse_qsl(parsed.query, keep_blank_values=True)),
+    )
 
 
 class Base(DeclarativeBase):
     pass
 
 
-engine: Engine = create_engine(settings.database_url, pool_pre_ping=True)
+engine: Engine = create_engine(
+    build_database_url(settings.database_url),
+    pool_pre_ping=True,
+)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
