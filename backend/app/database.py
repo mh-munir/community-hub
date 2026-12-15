@@ -94,3 +94,23 @@ def ensure_referral_columns(target_engine: Engine) -> None:
                 "ix_users_referred_by_user_id ON users (referred_by_user_id)"
             )
         )
+
+
+def ensure_purchase_order_review_note_column(target_engine: Engine) -> None:
+    columns = {
+        column["name"]
+        for column in inspect(target_engine).get_columns("purchase_orders")
+    }
+    if "review_note" in columns:
+        return
+
+    if_not_exists = (
+        " IF NOT EXISTS" if target_engine.dialect.name == "postgresql" else ""
+    )
+    with target_engine.begin() as connection:
+        connection.execute(
+            text(
+                "ALTER TABLE purchase_orders ADD COLUMN"
+                f"{if_not_exists} review_note VARCHAR(300)"
+            )
+        )

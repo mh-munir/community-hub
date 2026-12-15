@@ -24,6 +24,7 @@ from app.database import (
     Base,
     check_database_connection,
     engine,
+    ensure_purchase_order_review_note_column,
     ensure_referral_columns,
     ensure_wallet_balance_column,
     get_db,
@@ -79,6 +80,7 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
     Base.metadata.create_all(bind=engine)
     ensure_wallet_balance_column(engine)
     ensure_referral_columns(engine)
+    ensure_purchase_order_review_note_column(engine)
     yield
 
 

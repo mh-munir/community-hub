@@ -17,6 +17,7 @@ from app.auth_service import (
 )
 from app.database import (
     Base,
+    ensure_purchase_order_review_note_column,
     ensure_referral_columns,
     ensure_wallet_balance_column,
 )
@@ -98,6 +99,26 @@ class AuthServiceTests(unittest.TestCase):
                     )
                 ).all()
             self.assertEqual(codes, [(1, "CH01"), (12, "CH12")])
+        finally:
+            legacy_engine.dispose()
+
+    def test_existing_purchase_orders_get_review_note_column(self) -> None:
+        legacy_engine = create_engine("sqlite://")
+        try:
+            with legacy_engine.begin() as connection:
+                connection.execute(
+                    text("CREATE TABLE purchase_orders (id INTEGER PRIMARY KEY)")
+                )
+
+            ensure_purchase_order_review_note_column(legacy_engine)
+
+            column_names = {
+                column["name"]
+                for column in inspect(legacy_engine).get_columns("purchase_orders")
+            }
+            self.assertIn("review_note", column_names)
+
+            ensure_purchase_order_review_note_column(legacy_engine)
         finally:
             legacy_engine.dispose()
 
