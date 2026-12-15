@@ -2,8 +2,9 @@ import logging
 import secrets
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from math import ceil
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -34,6 +35,7 @@ from app.schemas import (
     AdminOrderResponse,
     AuthResponse,
     CreatePurchaseOrderRequest,
+    DirectReferralActivationResponse,
     LoginRequest,
     PaymentConfigResponse,
     PurchaseOrderResponse,
@@ -48,6 +50,8 @@ from app.schemas import (
 from app.security import SESSION_COOKIE_NAME
 
 ACTIVATION_PRICE = Decimal("350.00")
+ACTIVATION_WINDOW_DAYS = 30
+SHARE_AND_EARN_REQUIRED_ACTIVATIONS = 3
 SHOP_PRODUCT_PRICES = {
     "Botanical Skincare Set": Decimal("300.00"),
     "Moisturizer & Serum Set": Decimal("250.00"),
@@ -334,6 +338,67 @@ def referral_summary(
         generation_counts.append(len(children))
         frontier = list(children)
 
+    direct_referral_users = db.scalars(
+        select(User)
+        .where(User.referred_by_user_id == user.id)
+        .order_by(User.id)
+    ).all()
+    latest_activations: dict[int, datetime | None] = {}
+    if direct_referral_users:
+        latest_activations = dict(
+            db.execute(
+                select(
+                    PurchaseOrder.user_id,
+                    func.max(PurchaseOrder.reviewed_at),
+                )
+                .where(
+                    PurchaseOrder.user_id.in_(
+                        [referral.id for referral in direct_referral_users]
+                    ),
+                    PurchaseOrder.order_type == "activation",
+                    PurchaseOrder.status == "approved",
+                )
+                .group_by(PurchaseOrder.user_id)
+            ).all()
+        )
+
+    now = datetime.now(timezone.utc)
+    direct_referral_activations: list[DirectReferralActivationResponse] = []
+    for referral in direct_referral_users:
+        latest_activation = latest_activations.get(referral.id)
+        if latest_activation is not None:
+            if latest_activation.tzinfo is None:
+                latest_activation = latest_activation.replace(tzinfo=timezone.utc)
+            else:
+                latest_activation = latest_activation.astimezone(timezone.utc)
+        expires_at = (
+            latest_activation + timedelta(days=ACTIVATION_WINDOW_DAYS)
+            if latest_activation is not None
+            else None
+        )
+        is_active = (
+            latest_activation is not None
+            and expires_at is not None
+            and latest_activation <= now < expires_at
+        )
+        days_remaining = (
+            max(0, ceil((expires_at - now).total_seconds() / 86400))
+            if expires_at is not None
+            else None
+        )
+        direct_referral_activations.append(
+            DirectReferralActivationResponse(
+                member_id=member_id(referral.id),
+                latest_activation_at=latest_activation,
+                expires_at=expires_at,
+                days_remaining=days_remaining,
+                is_active=is_active,
+            )
+        )
+    activated_direct_referrals = sum(
+        activation.is_active for activation in direct_referral_activations
+    )
+
     earnings = db.execute(
         select(
             ReferralCommission.generation,
@@ -356,6 +421,13 @@ def referral_summary(
     return ReferralSummaryResponse(
         referral_code=user.own_referral_code or member_id(user.id),
         direct_referrals=generation_counts[0],
+        activation_window_days=ACTIVATION_WINDOW_DAYS,
+        direct_referral_activations=direct_referral_activations,
+        activated_direct_referrals=activated_direct_referrals,
+        required_activated_direct_referrals=SHARE_AND_EARN_REQUIRED_ACTIVATIONS,
+        share_and_earn_enabled=(
+            activated_direct_referrals >= SHARE_AND_EARN_REQUIRED_ACTIVATIONS
+        ),
         total_earnings=sum(
             (generation.earnings for generation in generations),
             start=Decimal("0.00"),

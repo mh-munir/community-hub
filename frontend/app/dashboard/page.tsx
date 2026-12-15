@@ -4,9 +4,11 @@ import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import {
   ArrowUpRight,
+  CalendarDays,
   CheckCircle2,
   Clock3,
   Copy,
+  LockKeyhole,
   Network,
   Package,
   Wallet,
@@ -21,6 +23,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import {
+  hasShareAndEarnEligibility,
   getMyPurchaseOrders,
   getReferralSummary,
   type PurchaseOrder,
@@ -35,6 +38,17 @@ function formatTaka(amount: string | undefined) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`
+}
+
+function formatActivationDate(value: string | null) {
+  if (!value) return "No approved activation yet"
+
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return "Activation date unavailable"
+
+  return new Intl.DateTimeFormat("en-BD", {
+    dateStyle: "medium",
+  }).format(date)
 }
 
 function MetricCard({
@@ -154,6 +168,74 @@ export default function DashboardPage() {
   const pendingOrders = orders.filter(
     (order) => order.status === "pending_review",
   ).length
+  const hasEligibilityData = hasShareAndEarnEligibility(referralSummary)
+  const shareAndEarnEnabled =
+    hasEligibilityData && referralSummary.share_and_earn_enabled
+  const activationProgressPercent = hasEligibilityData
+    ? Math.min(
+        100,
+        (referralSummary.activated_direct_referrals /
+          referralSummary.required_activated_direct_referrals) *
+          100,
+      )
+    : 0
+  const shareAndEarnCard = (
+    <Card
+      className={`h-full rounded-2xl border-0 bg-white py-0 shadow-sm ring-1 ring-[#e9eee8] ${
+        shareAndEarnEnabled
+          ? "transition hover:-translate-y-0.5 hover:shadow-md"
+          : "cursor-not-allowed opacity-75"
+      }`}
+    >
+      <CardContent className="flex items-start justify-between gap-3 p-5">
+        <span className="min-w-0">
+          <span className="block text-sm font-medium text-[#758078]">
+            Share and Earn
+          </span>
+          <span className="mt-2 block truncate font-heading text-2xl font-bold text-[#2c3b30]">
+            {isOverviewLoading
+              ? "Checking..."
+              : shareAndEarnEnabled
+                ? formatTaka(referralSummary?.total_earnings)
+                : hasEligibilityData
+                  ? `${referralSummary.activated_direct_referrals} / ${referralSummary.required_activated_direct_referrals}`
+                  : "Unavailable"}
+          </span>
+          <span className="mt-1 block text-xs text-[#8a958c]">
+            {isOverviewLoading
+              ? "Checking activation progress..."
+              : hasEligibilityData
+                ? shareAndEarnEnabled
+                  ? `${referralSummary.direct_referrals} direct referrals joined`
+                  : `${referralSummary.direct_referrals} joined · ${referralSummary.activated_direct_referrals} active in the last ${referralSummary.activation_window_days} days`
+                : "Eligibility details are unavailable"}
+          </span>
+          {!isOverviewLoading &&
+            hasEligibilityData &&
+            !shareAndEarnEnabled && (
+            <span className="mt-1 block text-xs font-medium text-[#758078]">
+              Activate at least{" "}
+              {referralSummary.required_activated_direct_referrals} direct
+              referrals to unlock.
+            </span>
+            )}
+        </span>
+        <span
+          className={`grid size-10 shrink-0 place-items-center rounded-xl ${
+            shareAndEarnEnabled
+              ? "bg-[#eaf6ed] text-[#278344]"
+              : "bg-[#f1f3f0] text-[#7b857d]"
+          }`}
+        >
+          {shareAndEarnEnabled ? (
+            <Wallet aria-hidden="true" className="size-5" />
+          ) : (
+            <LockKeyhole aria-hidden="true" className="size-5" />
+          )}
+        </span>
+      </CardContent>
+    </Card>
+  )
 
   return (
     <section aria-labelledby="overview-title">
@@ -197,6 +279,213 @@ export default function DashboardPage() {
           </button>
         </div>
       )}
+
+      <Card className="relative isolate mb-5 overflow-hidden rounded-3xl border-0 bg-gradient-to-br from-white via-[#fbfffc] to-[#effcf3] py-0 shadow-sm ring-1 ring-[#e1f1e5]">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-24 size-64 rounded-full bg-[#d9f9e3]/70 blur-3xl"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-28 -left-16 size-56 rounded-full bg-[#e2f8e9]/70 blur-3xl"
+        />
+        <CardHeader className="relative flex flex-col gap-4 px-5 pb-3 pt-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pt-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-[#c8efd2] bg-white/90 text-[#278344] shadow-sm">
+              <CalendarDays aria-hidden="true" className="size-5" />
+            </span>
+            <div className="min-w-0">
+              <CardTitle className="text-base font-extrabold tracking-tight text-[#23372b] sm:text-lg">
+                {hasEligibilityData
+                  ? `${referralSummary.activation_window_days}-Day First-Line Activation Tracker`
+                  : "First-Line Activation Tracker"}
+              </CardTitle>
+              <CardDescription className="mt-1 text-xs leading-5 text-[#657468]">
+                {hasEligibilityData
+                  ? `Each direct referral stays active for ${referralSummary.activation_window_days} days from approved activation.`
+                  : "Activation window details are unavailable."}
+              </CardDescription>
+            </div>
+          </div>
+          <span className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-[#d6f1dc] bg-white/90 px-3.5 py-2 text-xs font-bold text-[#278344] shadow-sm">
+            <span className="size-2 rounded-full bg-[#20bb61]" />
+            {hasEligibilityData
+              ? `${referralSummary.activated_direct_referrals} / ${referralSummary.direct_referrals} active`
+              : isOverviewLoading
+                ? "Loading..."
+                : "Unavailable"}
+          </span>
+        </CardHeader>
+
+        <CardContent className="relative px-5 pb-5 pt-3 sm:px-6 sm:pb-6">
+          {isOverviewLoading ? (
+            <p aria-live="polite" className="py-8 text-center text-sm text-[#849087]">
+              Loading direct referral activation data...
+            </p>
+          ) : hasEligibilityData ? (
+            <div className="grid items-center gap-5 lg:grid-cols-[150px_minmax(0,1fr)_230px] lg:gap-6">
+              <div className="flex flex-col items-center justify-center border-b border-[#e6efe7] pb-5 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-5">
+                <div
+                  aria-label={`${referralSummary.activated_direct_referrals} of ${referralSummary.required_activated_direct_referrals} required referrals active`}
+                  className="grid size-32 place-items-center rounded-full p-[7px] shadow-[0_6px_24px_-16px_rgba(39,131,68,0.65)]"
+                  role="img"
+                  style={{
+                    background: `conic-gradient(#29c66b ${activationProgressPercent}%, #e2f4e7 ${activationProgressPercent}% 100%)`,
+                  }}
+                >
+                  <div className="grid size-full place-items-center rounded-full bg-white shadow-inner">
+                    <div className="text-center">
+                      <p className="font-heading text-2xl font-extrabold tracking-tight text-[#23372b]">
+                        {referralSummary.activated_direct_referrals} /{" "}
+                        {referralSummary.required_activated_direct_referrals}
+                      </p>
+                      <p className="mt-1 text-[11px] font-medium leading-4 text-[#718074]">
+                        Required
+                        <br />
+                        referrals
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="min-w-0 py-1">
+                <div className="relative grid grid-cols-3 gap-1">
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-[17%] right-[17%] top-5 h-px bg-[#dce9df]"
+                  />
+                  {[
+                    "Join Community",
+                    "Refer Members",
+                    "Get Activated",
+                  ].map((step, index) => (
+                    <div
+                      className="relative z-10 flex min-w-0 flex-col items-center text-center"
+                      key={step}
+                    >
+                      <span className="grid size-10 place-items-center rounded-full border border-[#d2f0d9] bg-[#e9f9ed] text-sm font-extrabold text-[#23a950] shadow-sm">
+                        {index + 1}
+                      </span>
+                      <span className="mt-2 text-[11px] font-semibold leading-4 text-[#425348] sm:text-xs">
+                        {step}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-5 flex items-center justify-center gap-2 rounded-full border border-[#ddf3e2] bg-[#effbf2] px-3 py-2.5 text-center text-[11px] font-semibold text-[#526c58] sm:text-xs">
+                  <LockKeyhole
+                    aria-hidden="true"
+                    className="size-3.5 shrink-0 text-[#278344]"
+                  />
+                  <span>
+                    At least{" "}
+                    {referralSummary.required_activated_direct_referrals} active
+                    to unlock{" "}
+                    <span className="font-extrabold text-[#21823e]">
+                      Share and Earn
+                    </span>
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-[#f5e5c4] bg-[#fff9eb]/95 p-3.5 shadow-[0_8px_24px_-20px_rgba(160,105,19,0.5)]">
+                <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-[#96733b]">
+                  First-line members
+                </p>
+                {referralSummary.direct_referral_activations.length > 0 ? (
+                  <ul className="max-h-48 space-y-2 overflow-y-auto pr-1">
+                    {referralSummary.direct_referral_activations.map(
+                      (activation) => (
+                        <li
+                          className="rounded-xl border border-[#f1e8d8] bg-white/85 p-3"
+                          key={activation.member_id}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                                activation.is_active
+                                  ? "bg-[#e9f9ed] text-[#238144]"
+                                  : "bg-[#fff0d6] text-[#a75a17]"
+                              }`}
+                            >
+                              {activation.is_active
+                                ? "Active"
+                                : activation.latest_activation_at
+                                  ? "Renewal due"
+                                  : "Not activated"}
+                            </span>
+                            <span className="text-xs font-extrabold text-[#35443a]">
+                              {activation.member_id}
+                            </span>
+                          </div>
+                          <p className="mt-2 text-[10px] leading-4 text-[#758078]">
+                            Activated:{" "}
+                            {formatActivationDate(
+                              activation.latest_activation_at,
+                            )}
+                          </p>
+                          {activation.expires_at && (
+                            <p className="mt-0.5 text-[10px] leading-4 text-[#758078]">
+                              Expires:{" "}
+                              {formatActivationDate(activation.expires_at)}
+                              {activation.days_remaining !== null &&
+                                ` · ${activation.days_remaining} days left`}
+                            </p>
+                          )}
+                          <div
+                            aria-label={
+                              activation.days_remaining !== null
+                                ? `${activation.days_remaining} of ${referralSummary.activation_window_days} days remaining for ${activation.member_id}`
+                                : `No activation period started for ${activation.member_id}`
+                            }
+                            aria-valuemax={referralSummary.activation_window_days}
+                            aria-valuemin={0}
+                            aria-valuenow={Math.min(
+                              activation.days_remaining ?? 0,
+                              referralSummary.activation_window_days,
+                            )}
+                            className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#f0eee8]"
+                            role="progressbar"
+                          >
+                            <div
+                              className={`h-full rounded-full transition-[width] ${
+                                activation.is_active
+                                  ? "bg-gradient-to-r from-[#91e7a5] to-[#28b85a]"
+                                  : "bg-[#d9d7d0]"
+                              }`}
+                              style={{
+                                width: `${
+                                  activation.days_remaining !== null
+                                    ? Math.min(
+                                        100,
+                                        (activation.days_remaining /
+                                          referralSummary.activation_window_days) *
+                                          100,
+                                      )
+                                    : 0
+                                }%`,
+                              }}
+                            />
+                          </div>
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                ) : (
+                  <p className="rounded-xl bg-white/80 px-3 py-4 text-center text-xs leading-5 text-[#758078]">
+                    No direct referrals have joined with your referral code yet.
+                  </p>
+                )}
+              </div>
+            </div>
+          ) : (
+            <p className="py-8 text-center text-sm text-[#849087]" role="status">
+              Direct referral activation details are unavailable.
+            </p>
+          )}
+        </CardContent>
+      </Card>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Link
@@ -253,31 +542,16 @@ export default function DashboardPage() {
                 : "—"
           }
         />
-        <Link
-          className="group block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#278344]"
-          href="/dashboard/share-and-earn"
-        >
-          <Card className="h-full rounded-2xl border-0 bg-white py-0 shadow-sm ring-1 ring-[#e9eee8] transition hover:-translate-y-0.5 hover:shadow-md">
-            <CardContent className="flex items-start justify-between gap-3 p-5">
-              <span className="min-w-0">
-                <span className="block text-sm font-medium text-[#758078]">
-                  Share and Earn
-                </span>
-                <span className="mt-2 block truncate font-heading text-2xl font-bold text-[#2c3b30]">
-                  {isOverviewLoading
-                    ? "Loading..."
-                    : formatTaka(referralSummary?.total_earnings)}
-                </span>
-                <span className="mt-1 block text-xs text-[#8a958c]">
-                  Referral earnings · Open page
-                </span>
-              </span>
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#eaf6ed] text-[#278344]">
-                <Wallet aria-hidden="true" className="size-5" />
-              </span>
-            </CardContent>
-          </Card>
-        </Link>
+        {shareAndEarnEnabled ? (
+          <Link
+            className="group block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#278344]"
+            href="/dashboard/share-and-earn"
+          >
+            {shareAndEarnCard}
+          </Link>
+        ) : (
+          <div aria-disabled="true">{shareAndEarnCard}</div>
+        )}
       </div>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-2">

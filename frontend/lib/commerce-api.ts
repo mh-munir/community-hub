@@ -6,11 +6,58 @@ export type ReferralGeneration = {
   earnings: string
 }
 
+export type DirectReferralActivation = {
+  member_id: string
+  latest_activation_at: string | null
+  expires_at: string | null
+  days_remaining: number | null
+  is_active: boolean
+}
+
 export type ReferralSummary = {
   referral_code: string
   direct_referrals: number
+  activation_window_days: number
+  direct_referral_activations: DirectReferralActivation[]
+  activated_direct_referrals: number
+  required_activated_direct_referrals: number
+  share_and_earn_enabled: boolean
   total_earnings: string
   generations: ReferralGeneration[]
+}
+
+export function hasShareAndEarnEligibility(
+  summary: ReferralSummary | null,
+): summary is ReferralSummary {
+  return (
+    summary !== null &&
+    typeof summary.activation_window_days === "number" &&
+    Number.isInteger(summary.activation_window_days) &&
+    summary.activation_window_days > 0 &&
+    Array.isArray(summary.direct_referral_activations) &&
+    summary.direct_referral_activations.every(
+      (activation) =>
+        activation !== null &&
+        typeof activation === "object" &&
+        typeof activation.member_id === "string" &&
+        (activation.latest_activation_at === null ||
+          typeof activation.latest_activation_at === "string") &&
+        (activation.expires_at === null ||
+          typeof activation.expires_at === "string") &&
+        (activation.days_remaining === null ||
+          (typeof activation.days_remaining === "number" &&
+            Number.isInteger(activation.days_remaining) &&
+            activation.days_remaining >= 0)) &&
+        typeof activation.is_active === "boolean",
+    ) &&
+    typeof summary.activated_direct_referrals === "number" &&
+    Number.isInteger(summary.activated_direct_referrals) &&
+    summary.activated_direct_referrals >= 0 &&
+    typeof summary.required_activated_direct_referrals === "number" &&
+    Number.isInteger(summary.required_activated_direct_referrals) &&
+    summary.required_activated_direct_referrals > 0 &&
+    typeof summary.share_and_earn_enabled === "boolean"
+  )
 }
 
 export type ReferralNetworkMember = {

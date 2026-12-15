@@ -175,9 +175,22 @@ class ReferralGenerationResponse(BaseModel):
     earnings: Decimal
 
 
+class DirectReferralActivationResponse(BaseModel):
+    member_id: str
+    latest_activation_at: datetime | None
+    expires_at: datetime | None
+    days_remaining: int | None
+    is_active: bool
+
+
 class ReferralSummaryResponse(BaseModel):
     referral_code: str
     direct_referrals: int
+    activation_window_days: int
+    direct_referral_activations: list[DirectReferralActivationResponse]
+    activated_direct_referrals: int
+    required_activated_direct_referrals: int
+    share_and_earn_enabled: bool
     total_earnings: Decimal
     generations: list[ReferralGenerationResponse]
 

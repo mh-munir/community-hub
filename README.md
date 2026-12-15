@@ -79,6 +79,13 @@ uplines: ৳12, ৳10, ৳8, ৳6, ৳4, ৳2, then ৳1 for each of generations
 is a fixed schedule, not a percentage; the maximum total for one qualifying
 order is ৳46. Joining alone does not generate rewards.
 
+The dashboard's Share and Earn card is disabled until at least three direct
+referrals have an approved activation within the last 30 days. Their latest
+approved activation date and member ID appear in the 30-day activation tracker.
+Pending or rejected activation orders, shop-only orders, and activations in
+lower generations do not count. Each referral's 30-day activation bar starts
+from that member's latest approved activation date.
+
 Members submit paid-order transaction IDs at `/dashboard/orders`. Product
 prices are validated by the backend. Payments currently use personal bKash or
 Nagad numbers and are **not automatically verified**. Do not approve an order

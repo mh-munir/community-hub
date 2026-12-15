@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from fastapi import HTTPException
@@ -14,6 +15,7 @@ from app.main import (
     get_order_amount,
     require_admin_review_token,
     referral_network,
+    referral_summary,
 )
 from app.models import PurchaseOrder, ReferralCommission, User
 from app.schemas import CreatePurchaseOrderRequest
@@ -197,6 +199,156 @@ class ReferralCommissionTests(unittest.TestCase):
         self.assertEqual(network.members[0].children[0].member_id, "CH04")
         self.assertEqual(network.members[0].children[0].direct_referrals, 0)
         self.assertEqual(network.members[1].direct_referrals, 0)
+
+    def test_share_and_earn_requires_three_recent_directly_referred_activations(
+        self,
+    ) -> None:
+        now = datetime.now(timezone.utc)
+        sponsor = User(
+            full_name="Sponsor",
+            phone="+8801700000010",
+            own_referral_code="CH20",
+            password_hash="test-hash",
+            selected_products=[],
+        )
+        self.db.add(sponsor)
+        self.db.flush()
+
+        referrals = [
+            User(
+                full_name=f"Referral {index}",
+                phone=f"+88017000000{index + 11}",
+                own_referral_code=f"CH{index + 21}",
+                referred_by_user_id=sponsor.id,
+                password_hash="test-hash",
+                selected_products=[],
+            )
+            for index in range(3)
+        ]
+        grandchild = User(
+            full_name="Grandchild",
+            phone="+8801700000014",
+            own_referral_code="CH24",
+            referred_by_user_id=referrals[0].id,
+            password_hash="test-hash",
+            selected_products=[],
+        )
+        self.db.add_all([*referrals, grandchild])
+        self.db.flush()
+
+        orders = [
+            PurchaseOrder(
+                user_id=referrals[0].id,
+                order_type="activation",
+                items=[],
+                total_amount=Decimal("350.00"),
+                status="approved",
+                payment_method="bkash",
+                transaction_id="TXN-ACTIVATION-REF-001",
+                reviewed_at=now - timedelta(days=31),
+            ),
+            PurchaseOrder(
+                user_id=referrals[1].id,
+                order_type="activation",
+                items=[],
+                total_amount=Decimal("350.00"),
+                status="approved",
+                payment_method="bkash",
+                transaction_id="TXN-ACTIVATION-REF-002",
+                reviewed_at=now - timedelta(days=10),
+            ),
+            PurchaseOrder(
+                user_id=referrals[2].id,
+                order_type="activation",
+                items=[],
+                total_amount=Decimal("350.00"),
+                status="pending_review",
+                payment_method="bkash",
+                transaction_id="TXN-ACTIVATION-REF-003",
+            ),
+            PurchaseOrder(
+                user_id=referrals[2].id,
+                order_type="shop",
+                items=[],
+                total_amount=Decimal("300.00"),
+                status="approved",
+                payment_method="bkash",
+                transaction_id="TXN-SHOP-REF-003",
+                reviewed_at=now,
+            ),
+            PurchaseOrder(
+                user_id=grandchild.id,
+                order_type="activation",
+                items=[],
+                total_amount=Decimal("350.00"),
+                status="approved",
+                payment_method="bkash",
+                transaction_id="TXN-ACTIVATION-GRANDCHILD",
+                reviewed_at=now,
+            ),
+        ]
+        self.db.add_all(orders)
+        self.db.commit()
+
+        summary = referral_summary(sponsor, self.db)
+
+        self.assertEqual(summary.direct_referrals, 3)
+        self.assertEqual(summary.activation_window_days, 30)
+        self.assertEqual(len(summary.direct_referral_activations), 3)
+        self.assertEqual(
+            [activation.member_id for activation in summary.direct_referral_activations],
+            ["CH02", "CH03", "CH04"],
+        )
+        self.assertEqual(
+            [activation.is_active for activation in summary.direct_referral_activations],
+            [False, True, False],
+        )
+        self.assertEqual(
+            summary.direct_referral_activations[1].expires_at,
+            now + timedelta(days=20),
+        )
+        self.assertEqual(summary.direct_referral_activations[1].days_remaining, 20)
+        self.assertEqual(summary.activated_direct_referrals, 1)
+        self.assertEqual(summary.required_activated_direct_referrals, 3)
+        self.assertFalse(summary.share_and_earn_enabled)
+
+        self.db.add(
+            PurchaseOrder(
+                user_id=referrals[2].id,
+                order_type="activation",
+                items=[],
+                total_amount=Decimal("350.00"),
+                status="approved",
+                payment_method="bkash",
+                transaction_id="TXN-ACTIVATION-REF-003-APPROVED",
+                reviewed_at=now,
+            )
+        )
+        self.db.commit()
+
+        summary = referral_summary(sponsor, self.db)
+
+        self.assertEqual(summary.activated_direct_referrals, 2)
+        self.assertFalse(summary.share_and_earn_enabled)
+
+        self.db.add(
+            PurchaseOrder(
+                user_id=referrals[0].id,
+                order_type="activation",
+                items=[],
+                total_amount=Decimal("350.00"),
+                status="approved",
+                payment_method="bkash",
+                transaction_id="TXN-ACTIVATION-REF-001-RENEWAL",
+                reviewed_at=now,
+            )
+        )
+        self.db.commit()
+
+        summary = referral_summary(sponsor, self.db)
+
+        self.assertEqual(summary.activated_direct_referrals, 3)
+        self.assertTrue(summary.share_and_earn_enabled)
 
     def test_order_submission_requires_payment_config_and_unique_transaction_id(self) -> None:
         member = User(
