@@ -27,12 +27,11 @@ export function HeroSection() {
             Welcome to Community Hub
           </p>
           <h1 className="font-heading text-3xl font-extrabold leading-[1.1] tracking-tight text-[#272323] sm:text-6xl xl:text-[64px]">
-            <span className="block">Building a Brighter</span>
-            <span className="block text-primary">Future, Together.</span>
+            <span className="block">Let's do it</span>
+            <span className="block text-primary">Together we grow</span>
           </h1>
           <p className="mt-6 max-w-xl text-sm leading-6 text-muted-foreground sm:text-lg sm:leading-7">
-            A place to connect, exchange ideas, and take positive steps forward
-            with a community.
+            Either I Win or I Learn — But I Never Give Up.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button asChild size="default">
