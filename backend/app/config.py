@@ -2,6 +2,12 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+PRODUCTION_FRONTEND_ORIGINS = (
+    "https://communityhubbd.com",
+    "https://www.communityhubbd.com",
+)
+
+
 class Settings(BaseSettings):
     database_url: str = (
         "postgresql+psycopg://community_hub:community_hub"
@@ -22,11 +28,12 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins(self) -> list[str]:
-        return [
+        configured_origins = [
             origin.strip()
             for origin in self.frontend_origins.split(",")
             if origin.strip()
         ]
+        return list(dict.fromkeys([*configured_origins, *PRODUCTION_FRONTEND_ORIGINS]))
 
 
 settings = Settings()

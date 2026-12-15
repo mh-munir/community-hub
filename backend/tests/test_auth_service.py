@@ -7,6 +7,7 @@ from sqlalchemy import create_engine, inspect, select, text
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.config import Settings
 from app.auth_service import (
     DuplicatePhoneError,
     InvalidReferralCodeError,
@@ -56,6 +57,15 @@ class AuthServiceTests(unittest.TestCase):
         self.assertEqual(database_url.port, 6543)
         self.assertEqual(database_url.password, "p@ss%word")
         self.assertEqual(database_url.query["sslmode"], "require")
+
+    def test_cors_origins_include_apex_and_canonical_www_domains(self) -> None:
+        settings = Settings(
+            frontend_origins="http://localhost:3000,https://communityhubbd.com"
+        )
+
+        self.assertIn("http://localhost:3000", settings.cors_origins)
+        self.assertIn("https://communityhubbd.com", settings.cors_origins)
+        self.assertIn("https://www.communityhubbd.com", settings.cors_origins)
 
     def test_registration_hashes_password_and_creates_private_session(self) -> None:
         request = self.register_request()
