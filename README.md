@@ -11,6 +11,10 @@ Install Docker Desktop, then from the project root run:
 docker compose up --build
 ```
 
+For Docker Compose, copy `.env.example` to `.env`. To use Supabase, replace
+`DATABASE_URL` with the Supabase PostgreSQL connection URI using the
+`postgresql+psycopg://` driver and `sslmode=require`.
+
 - Frontend: <http://localhost:3000>
 - FastAPI docs: <http://localhost:8000/docs>
 - API and database health: <http://localhost:8000/api/health>
@@ -41,15 +45,61 @@ uvicorn app.main:app --reload
 # Terminal 2: Next.js frontend (from the project root)
 cd frontend
 npm install
-Copy-Item .env.local.example .env.local  # PowerShell; on macOS/Linux: cp .env.local.example .env.local
+Copy-Item .env.example .env  # PowerShell; on macOS/Linux: cp .env.example .env
 npm run dev
 ```
 
 Open <http://localhost:3000> to view the Community Hub homepage.
 
+## User accounts
+
+The registration form creates a PostgreSQL user record and signs the user in.
+Log in verifies the saved phone number and password; authenticated users can
+view their private dashboard at `/dashboard`. Wallet balances are stored as
+decimal values on each user record and default to ৳0.00. Existing databases
+receive the wallet column when the API starts. The API returns only the
+authenticated user's balance; deposits and withdrawals are not implemented.
+The dashboard overview summarizes account details, wallet balance, selected
+products, referral generations and earnings, and recent order statuses.
+Passwords are stored as PBKDF2 hashes, and the browser session token is stored
+as a hash in `user_sessions` and sent only in an HTTP-only cookie. The API does
+not expose a public list of users.
+
+The API creates the user and session tables when it starts. Password reset is
+not enabled because no phone or email delivery provider is configured.
+
+## Referrals, orders, and wallet rewards
+
+Each member receives a unique referral code based on their member ID (for
+example, `CH01`). Share the link from `/dashboard/referrals`; new registrations
+can also enter the code manually. An existing account cannot change its sponsor.
+
+An approved activation or shop order can credit fixed rewards to up to ten
+uplines: ৳12, ৳10, ৳8, ৳6, ৳4, ৳2, then ৳1 for each of generations 7–10. This
+is a fixed schedule, not a percentage; the maximum total for one qualifying
+order is ৳46. Joining alone does not generate rewards.
+
+Members submit paid-order transaction IDs at `/dashboard/orders`. Product
+prices are validated by the backend. Payments currently use personal bKash or
+Nagad numbers and are **not automatically verified**. Do not approve an order
+until its payment is checked against the receiving account. The protected
+manual review page is `/admin/orders`; it requires a strong
+`ADMIN_REVIEW_TOKEN`. Approving an order credits its eligible uplines'
+wallets once. Wallet withdrawals and payment-gateway integration are not
+implemented.
+
 ## Configuration
 
-- `backend/.env`: `DATABASE_URL` and comma-separated `FRONTEND_ORIGINS`.
-- `frontend/.env.local`: browser-visible `NEXT_PUBLIC_API_URL`.
+- `backend/.env`: `DATABASE_URL`, comma-separated `FRONTEND_ORIGINS`,
+  `SESSION_TTL_SECONDS`, `COOKIE_SECURE`, `BKASH_PAYMENT_NUMBER`,
+  `NAGAD_PAYMENT_NUMBER`, and a strong private `ADMIN_REVIEW_TOKEN`.
+- `frontend/.env`: browser-visible `NEXT_PUBLIC_API_URL`.
+- The project-root `.env` configures Docker Compose, including the database
+  connection string, payment receiving numbers, admin review token, and the
+  frontend API URL.
+- Generate an admin token locally with
+  `python -c "import secrets; print(secrets.token_urlsafe(32))"` and keep it
+  private. Do not commit the generated token or real payment numbers.
 - Compose uses development credentials for local use only. Set secure
-  credentials before deploying to a shared or production environment.
+  credentials before deploying to a shared or production environment. Use
+  HTTPS and set `COOKIE_SECURE=true` in production.

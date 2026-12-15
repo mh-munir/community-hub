@@ -9,6 +9,7 @@ const links = [
   { href: "#activation-plan", label: "Activation Plan" },
   { href: "#how-it-works", label: "How It Works" },
   { href: "#about", label: "About Us" },
+  { href: "#shop", label: "Our Shop" },
 ]
 
 export function SiteNavbar() {
@@ -22,7 +23,7 @@ export function SiteNavbar() {
         >
           <Image
             alt="Community Hub"
-            className="h-auto w-32 sm:w-36"
+            className="h-auto w-24 sm:w-36"
             height={74}
             priority
             src="/community-hub-logo.png"

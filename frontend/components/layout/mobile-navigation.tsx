@@ -17,6 +17,7 @@ const links = [
   { href: "#activation-plan", label: "Activation Plan" },
   { href: "#how-it-works", label: "How It Works" },
   { href: "#about", label: "About Us" },
+  { href: "#shop", label: "Our Shop" },
 ]
 
 export function MobileNavigation() {

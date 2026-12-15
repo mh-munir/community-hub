@@ -1,11 +1,96 @@
-from sqlalchemy import create_engine, text
+from collections.abc import Generator
+
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.engine import Engine
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import settings
 
+
+class Base(DeclarativeBase):
+    pass
+
+
 engine: Engine = create_engine(settings.database_url, pool_pre_ping=True)
+SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+
+
+def get_db() -> Generator[Session, None, None]:
+    with SessionLocal() as session:
+        yield session
 
 
 def check_database_connection() -> None:
     with engine.connect() as connection:
         connection.execute(text("SELECT 1"))
+
+
+def ensure_wallet_balance_column(target_engine: Engine) -> None:
+    columns = {
+        column["name"] for column in inspect(target_engine).get_columns("users")
+    }
+    if "wallet_balance" in columns:
+        return
+
+    if_not_exists = (
+        " IF NOT EXISTS" if target_engine.dialect.name == "postgresql" else ""
+    )
+    with target_engine.begin() as connection:
+        connection.execute(
+            text(
+                "ALTER TABLE users ADD COLUMN"
+                f"{if_not_exists} wallet_balance NUMERIC(12, 2)"
+                " NOT NULL DEFAULT 0.00"
+            )
+        )
+
+
+def ensure_referral_columns(target_engine: Engine) -> None:
+    columns = {
+        column["name"] for column in inspect(target_engine).get_columns("users")
+    }
+    if "own_referral_code" not in columns:
+        if_not_exists = (
+            " IF NOT EXISTS" if target_engine.dialect.name == "postgresql" else ""
+        )
+        with target_engine.begin() as connection:
+            connection.execute(
+                text(
+                    "ALTER TABLE users ADD COLUMN"
+                    f"{if_not_exists} own_referral_code VARCHAR(32)"
+                )
+            )
+    if "referred_by_user_id" not in columns:
+        if_not_exists = (
+            " IF NOT EXISTS" if target_engine.dialect.name == "postgresql" else ""
+        )
+        with target_engine.begin() as connection:
+            connection.execute(
+                text(
+                    "ALTER TABLE users ADD COLUMN"
+                    f"{if_not_exists} referred_by_user_id INTEGER"
+                    " REFERENCES users(id)"
+                )
+            )
+
+    with target_engine.begin() as connection:
+        connection.execute(
+            text(
+                "UPDATE users SET own_referral_code = 'CH' || "
+                "CASE WHEN id < 10 THEN '0' || CAST(id AS VARCHAR) "
+                "ELSE CAST(id AS VARCHAR) END "
+                "WHERE own_referral_code IS NULL"
+            )
+        )
+        connection.execute(
+            text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS "
+                "uq_users_own_referral_code ON users (own_referral_code)"
+            )
+        )
+        connection.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS "
+                "ix_users_referred_by_user_id ON users (referred_by_user_id)"
+            )
+        )

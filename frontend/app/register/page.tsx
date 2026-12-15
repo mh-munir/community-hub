@@ -1,8 +1,14 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react"
+import {
+  ArrowLeft,
+  Phone,
+  ShieldCheck,
+  Ticket,
+  UserRound,
+} from "lucide-react"
+import { PasswordField } from "@/components/auth/password-field"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -11,6 +17,8 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { ProductSelection } from "./product-selection"
+import { RegisterForm, RegisterSubmitButton } from "./register-form"
 
 export const metadata: Metadata = {
   title: "Create Account | Community Hub",
@@ -19,7 +27,7 @@ export const metadata: Metadata = {
 
 export default function RegisterPage() {
   return (
-    <main className="min-h-screen bg-[#f7faf7] px-4 py-8 sm:px-6 sm:py-28 lg:px-8 lg:py-14">
+    <main className="min-h-screen bg-[#f7faf7] px-4 py-6 sm:px-6 sm:py-10 lg:px-8 lg:py-14">
       <div className="mx-auto w-full max-w-xl">
         <Link
           className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
@@ -34,7 +42,7 @@ export default function RegisterPage() {
             <Badge className="w-fit rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary">
               Create your account
             </Badge>
-            <CardTitle className="mt-2 font-heading text-3xl font-bold tracking-tight text-[#202c24]">
+            <CardTitle className="mt-2 font-heading text-3xl font-bold tracking-tight text-[#202c24] sm:text-3xl">
               Sign up
             </CardTitle>
             <CardDescription className="text-sm leading-6">
@@ -43,16 +51,16 @@ export default function RegisterPage() {
           </CardHeader>
 
           <CardContent className="space-y-4 px-6 pb-6 sm:px-8 sm:pb-8">
-            <form className="space-y-4">
-              <div className="space-y-2">
-                <label
-                  className="text-sm font-medium text-foreground"
-                  htmlFor="fullName"
-                >
-                  Full name
-                </label>
+            <RegisterForm>
+              <div className="relative">
+                <UserRound
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
+                />
                 <Input
                   autoComplete="name"
+                  aria-label="Full name"
+                  className="pl-11 shadow-none"
                   id="fullName"
                   name="fullName"
                   placeholder="Enter your full name"
@@ -60,31 +68,30 @@ export default function RegisterPage() {
                 />
               </div>
 
-              <div className="space-y-2">
-                <label
-                  className="text-sm font-medium text-foreground"
-                  htmlFor="referralCode"
-                >
-                  Referral code
-                </label>
+              <div className="relative">
+                <Ticket
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
+                />
                 <Input
                   autoComplete="off"
+                  aria-label="Referral code or ID (optional)"
+                  className="pl-11 shadow-none"
                   id="referralCode"
                   name="referralCode"
-                  placeholder="Enter your referral code"
-                  required
+                  placeholder="Referral code or ID (optional)"
                 />
               </div>
 
-              <div className="space-y-2">
-                <label
-                  className="text-sm font-medium text-foreground"
-                  htmlFor="phone"
-                >
-                  Phone number
-                </label>
+              <div className="relative">
+                <Phone
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
+                />
                 <Input
                   autoComplete="tel"
+                  aria-label="Phone number"
+                  className="pl-11 shadow-none"
                   id="phone"
                   name="phone"
                   placeholder="Enter your phone number"
@@ -94,64 +101,54 @@ export default function RegisterPage() {
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <label
-                    className="text-sm font-medium text-foreground"
-                    htmlFor="password"
-                  >
-                    Password
-                  </label>
-                  <Input
-                    autoComplete="new-password"
-                    id="password"
-                    name="password"
-                    placeholder="Create a password"
-                    required
-                    type="password"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label
-                    className="text-sm font-medium text-foreground"
-                    htmlFor="confirmPassword"
-                  >
-                    Confirm password
-                  </label>
-                  <Input
-                    autoComplete="new-password"
-                    id="confirmPassword"
-                    name="confirmPassword"
-                    placeholder="Repeat your password"
-                    required
-                    type="password"
-                  />
-                </div>
+                <PasswordField
+                  id="password"
+                  label="Password"
+                  minLength={8}
+                  name="password"
+                  placeholder="Create a password"
+                />
+                <PasswordField
+                  id="confirmPassword"
+                  label="Confirm password"
+                  minLength={8}
+                  name="confirmPassword"
+                  placeholder="Repeat your password"
+                />
               </div>
+              <p className="text-xs text-muted-foreground">
+                Use at least 8 characters and make sure both password fields match.
+              </p>
 
-              <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-5 text-amber-900">
-                Registration is not connected to the backend yet. This preview
-                will not create an account.
-              </div>
+              <ProductSelection />
 
-              <Button
-                className="w-full bg-linear-to-r from-green-600 to-emerald-500 text-white hover:brightness-105 disabled:opacity-70"
-                disabled
-                size="lg"
-                type="submit"
-                variant="secondary"
+              <label
+                className="flex cursor-pointer items-start gap-3 text-sm text-foreground"
+                htmlFor="privacyPolicy"
               >
-                Create Account
-                <ArrowRight aria-hidden="true" />
-              </Button>
-            </form>
+                <input
+                  className="mt-0.5 size-4 shrink-0 accent-primary"
+                  id="privacyPolicy"
+                  name="privacyPolicy"
+                  required
+                  type="checkbox"
+                />
+                <span>
+                  I have read and agree to the Privacy Policy and consent to
+                  the processing of my personal information.
+                </span>
+              </label>
+
+              <RegisterSubmitButton />
+            </RegisterForm>
 
             <div className="flex items-start gap-3 border-t border-border/70 pt-5">
               <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#e9f6eb] text-primary">
                 <ShieldCheck aria-hidden="true" className="size-5" />
               </span>
               <p className="text-xs leading-5 text-muted-foreground">
-                Your information will only be submitted once account
-                registration is available.
+                Your account details are stored privately and are only
+                available to you after you sign in.
               </p>
             </div>
           </CardContent>

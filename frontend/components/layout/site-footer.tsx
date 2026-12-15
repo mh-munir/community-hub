@@ -1,12 +1,21 @@
 import Image from "next/image"
 import Link from "next/link"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Separator } from "@/components/ui/separator"
 
 const quickLinks = [
   { href: "#home", label: "Home" },
   { href: "#activation-plan", label: "Activation Plan" },
   { href: "#about", label: "About Us" },
+  { href: "#shop", label: "Our Shop" },
+]
+
+const programmeLinks = [
+  {
+    href: "#activation-plan",
+    label: "CHP",
+    description: "(Community Hub Partner)",
+  },
+  { href: "#about", label: "Co-Founder" },
 ]
 
 export function SiteFooter() {
@@ -18,7 +27,7 @@ export function SiteFooter() {
             <Link aria-label="Community Hub home" href="#home">
               <Image
                 alt="Community Hub"
-                className="h-auto w-36 brightness-0 invert"
+                className="h-auto w-36 rounded-md"
                 height={74}
                 src="/community-hub-logo.png"
                 width={210}
@@ -48,30 +57,27 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          <div id="faq">
-            <h2 className="font-heading text-sm font-semibold">FAQ</h2>
-            <Accordion className="mt-3" collapsible type="single">
-              <AccordionItem className="border-white/15" value="activation-plan">
-                <AccordionTrigger className="text-left text-sm text-white/80 hover:no-underline">
-                  Are activation plan details available?
-                </AccordionTrigger>
-                <AccordionContent className="text-xs leading-5 text-white/65">
-                  Product details and prices haven’t been connected to this app
-                  yet.
-                </AccordionContent>
-              </AccordionItem>
-              <AccordionItem className="border-white/15" value="account">
-                <AccordionTrigger className="text-left text-sm text-white/80 hover:no-underline">
-                  Can I create an account?
-                </AccordionTrigger>
-                <AccordionContent className="text-xs leading-5 text-white/65">
-                  Login and registration routes are not implemented in the
-                  current application.
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
+          <div>
+            <h2 className="font-heading text-sm font-semibold">Our Programme</h2>
+            <ul className="mt-4 space-y-3">
+              {programmeLinks.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    className="text-sm text-white/70 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    href={link.href}
+                  >
+                    {link.label}
+                    {link.description && (
+                      <>
+                        {" "}
+                        <span>{link.description}</span>
+                      </>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-
         </div>
 
         <Separator className="my-9 bg-white/15" />

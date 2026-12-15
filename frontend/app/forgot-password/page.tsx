@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, ArrowRight, Mail, ShieldCheck } from "lucide-react"
+import { ArrowLeft, ArrowRight, Mail, Phone, ShieldCheck } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function ForgotPasswordPage() {
   return (
-    <main className="min-h-screen bg-[#f7faf7] px-4 py-8 sm:px-6 sm:py-28 lg:px-8 lg:py-14">
+    <main className="min-h-screen bg-[#f7faf7] px-4 py-6 sm:px-6 sm:py-10 lg:px-8 lg:py-14">
       <div className="mx-auto w-full max-w-xl">
         <Link
           className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
@@ -34,7 +34,7 @@ export default function ForgotPasswordPage() {
             <Badge className="w-fit rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary">
               Account recovery
             </Badge>
-            <CardTitle className="mt-2 font-heading text-3xl font-bold tracking-tight text-[#202c24]">
+            <CardTitle className="mt-2 font-heading text-3xl font-bold tracking-tight text-[#202c24] sm:text-3xl">
               Forgot password?
             </CardTitle>
             <CardDescription className="text-sm leading-6">
@@ -44,15 +44,15 @@ export default function ForgotPasswordPage() {
 
           <CardContent className="space-y-4 px-6 pb-6 sm:px-8 sm:pb-8">
             <form className="space-y-4">
-              <div className="space-y-2">
-                <label
-                  className="text-sm font-medium text-foreground"
-                  htmlFor="mobile"
-                >
-                  Mobile number
-                </label>
+              <div className="relative">
+                <Phone
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
+                />
                 <Input
                   autoComplete="tel"
+                  aria-label="Mobile number"
+                  className="pl-11 shadow-none"
                   id="mobile"
                   name="mobile"
                   placeholder="Enter your mobile number"

@@ -3,12 +3,12 @@ import { SiteNavbar } from "@/components/layout/site-navbar"
 import {
   AboutSection,
   BenefitsSection,
-  FinalCtaSection,
   HowItWorksSection,
   ActivationPlanSection,
   StatisticsSection,
 } from "@/components/home/sections"
 import { HeroSection } from "@/components/home/hero-section"
+import { OurShopSection } from "@/components/home/our-shop-section"
 
 export default function Home() {
   return (
@@ -20,8 +20,8 @@ export default function Home() {
         <ActivationPlanSection />
         <HowItWorksSection />
         <AboutSection />
+        <OurShopSection />
         <StatisticsSection />
-        <FinalCtaSection />
       </main>
       <SiteFooter />
     </>

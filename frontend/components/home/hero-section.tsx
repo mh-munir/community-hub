@@ -9,7 +9,6 @@ import {
   UserRound,
 } from "lucide-react"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 
@@ -23,15 +22,15 @@ export function HeroSection() {
       <div className="pointer-events-none absolute bottom-0 -left-40 -z-10 size-96 rounded-full bg-amber-200/20 blur-3xl" />
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8 lg:px-8 lg:py-24">
         <div className="max-w-2xl">
-          <Badge className="mb-6 gap-2 rounded-full border border-primary/15 bg-white px-4 py-2 text-sm font-medium text-primary shadow-sm">
+          <p className="mb-5 inline-flex items-center gap-2 font-heading text-base font-bold text-secondary-foreground sm:text-lg">
             <Sparkles aria-hidden="true" className="size-4" />
             Welcome to Community Hub
-          </Badge>
-          <h1 className="font-heading text-5xl font-extrabold leading-[1.1] tracking-tight text-[#272323] sm:text-6xl xl:text-[64px]">
+          </p>
+          <h1 className="font-heading text-3xl font-extrabold leading-[1.1] tracking-tight text-[#272323] sm:text-6xl xl:text-[64px]">
             <span className="block">Building a Brighter</span>
             <span className="block text-primary">Future, Together.</span>
           </h1>
-          <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
+          <p className="mt-6 max-w-xl text-sm leading-6 text-muted-foreground sm:text-lg sm:leading-7">
             A place to connect, exchange ideas, and take positive steps forward
             with a community.
           </p>
@@ -69,7 +68,7 @@ export function HeroSection() {
 
         <div
           aria-label="Illustration of people connecting and growing together"
-          className="relative mx-auto aspect-square w-full max-w-135"
+          className="relative mx-auto hidden aspect-square w-full max-w-135 lg:block"
           role="img"
         >
           <div className="absolute inset-[8%] rounded-full bg-linear-to-br from-[#e7f6e8] via-white to-[#edf8e9] shadow-[inset_0_0_0_1px_rgba(53,168,82,0.1)]" />

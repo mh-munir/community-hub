@@ -3,7 +3,6 @@ import Link from "next/link"
 import Image from "next/image"
 import {
   ArrowRight,
-  Check,
   Compass,
   Gift,
   Globe2,
@@ -20,8 +19,8 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { registrationProducts } from "@/components/home/shop-products"
 import {
   Card,
   CardContent,
@@ -42,21 +41,20 @@ function SectionHeading({
 }) {
   return (
     <div className={centered ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}>
-      <Badge className="rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary">
+      <p className="font-heading text-base font-bold text-secondary-foreground sm:text-lg">
         {eyebrow}
-      </Badge>
+      </p>
       <h2 className="mt-4 font-heading text-3xl font-bold leading-tight tracking-tight text-[#202c24] sm:text-4xl lg:text-[42px]">
         {title}
       </h2>
       {description && (
-        <p className="mt-4 text-base leading-7 text-muted-foreground">
+        <p className="mt-4 text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
           {description}
         </p>
       )}
     </div>
   )
 }
-
 const benefits: {
   icon: LucideIcon
   title: string
@@ -90,7 +88,7 @@ const benefits: {
 
 export function BenefitsSection() {
   return (
-    <section className="bg-white py-20 sm:py-24">
+    <section className="bg-white py-14 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           centered
@@ -124,7 +122,6 @@ export function BenefitsSection() {
     </section>
   )
 }
-
 const reasons = [
   {
     icon: LockKeyhole,
@@ -148,7 +145,7 @@ const reasons = [
 
 export function AboutSection() {
   return (
-    <section className="bg-[#f7fbf7] py-20 sm:py-24" id="about">
+    <section className="bg-[#f7fbf7] py-14 sm:py-20 lg:py-24" id="about">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_0.85fr_1fr] lg:gap-10 lg:px-8">
         <div>
           <SectionHeading
@@ -232,7 +229,7 @@ const steps = [
 
 export function HowItWorksSection() {
   return (
-    <section className="bg-white py-20 sm:py-24" id="how-it-works">
+    <section className="bg-white py-14 sm:py-20 lg:py-24" id="how-it-works">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           centered
@@ -264,38 +261,11 @@ export function HowItWorksSection() {
   )
 }
 
-const activationProducts: {
-  name: string
-  image: string
-  price: number
-}[] = [
-  {
-    name: "Botanical Skincare Set",
-    image: "/activation-product-01.jpg",
-    price: 300,
-  },
-  {
-    name: "Moisturizer & Serum Set",
-    image: "/activation-product-02.jpg",
-    price: 250,
-  },
-  {
-    name: "Natural Body Care Set",
-    image: "/activation-product-03.jpg",
-    price: 200,
-  },
-  {
-    name: "Daily Skincare Set",
-    image: "/activation-product-04.jpg",
-    price: 350,
-  },
-]
-
 const activationHighlights: {
   icon: LucideIcon
   label: string
 }[] = [
-  { icon: ShieldCheck, label: "Premium Quality Products" },
+  { icon: ShieldCheck, label: "Plan Overview" },
   { icon: Zap, label: "Easy Activation Process" },
   { icon: Headphones, label: "24/7 Support" },
 ]
@@ -303,24 +273,23 @@ const activationHighlights: {
 export function ActivationPlanSection() {
   return (
     <section
-      className="relative isolate overflow-hidden bg-[linear-gradient(135deg,#ffffff_0%,#f4fcf6_55%,#effbf2_100%)] py-16 sm:py-20"
+      className="relative isolate overflow-hidden bg-[linear-gradient(135deg,#ffffff_0%,#f4fcf6_55%,#effbf2_100%)] py-14 sm:py-20"
       id="activation-plan"
     >
       <div className="pointer-events-none absolute -top-32 left-[28%] -z-10 size-80 rounded-full bg-emerald-100/70 blur-3xl" />
       <div className="pointer-events-none absolute -right-36 bottom-0 -z-10 size-96 rounded-full bg-green-100/70 blur-3xl" />
-      <div className="mx-auto grid max-w-7xl items-end gap-8 px-4 sm:px-6 lg:grid-cols-[0.78fr_1.22fr] lg:gap-6 lg:px-8">
+      <div className="mx-auto grid max-w-7xl items-start gap-8 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-8 lg:px-8">
         <div className="relative z-10">
-          <Badge className="gap-2 rounded-full border border-green-200 bg-green-100/80 px-4 py-2 text-sm font-semibold text-green-700">
+          <p className="inline-flex items-center gap-2 font-heading text-base font-bold text-secondary-foreground sm:text-lg">
             <Zap aria-hidden="true" className="size-4 fill-current" />
             Activation Plan
-          </Badge>
-          <h2 className="mt-5 font-heading text-4xl font-extrabold leading-[1.05] tracking-tight text-[#202c38] sm:text-5xl">
+          </p>
+          <h2 className="mt-5 font-heading text-3xl font-extrabold leading-[1.05] tracking-tight text-[#202c38] sm:text-5xl">
             Our Activation
             <span className="block text-primary">Plan</span>
           </h2>
-          <p className="mt-5 max-w-md text-base leading-6 text-[#344054]">
-            Explore the products included in our activation plan and review
-            their prices.
+          <p className="mt-5 max-w-md text-sm leading-6 text-[#344054] sm:text-base">
+            Review the activation plan details and pricing.
           </p>
 
           <ul className="mt-5 space-y-2" aria-label="Activation plan highlights">
@@ -343,7 +312,7 @@ export function ActivationPlanSection() {
                   Activation Price
                 </p>
                 <p className="mt-1 font-heading text-4xl font-extrabold leading-none text-green-700 sm:text-5xl">
-                  BDT 300
+                  ৳ 350
                 </p>
               </div>
               <span className="grid size-18 shrink-0 place-items-center rounded-full bg-white/80 text-green-600 shadow-sm sm:size-20">
@@ -355,52 +324,38 @@ export function ActivationPlanSection() {
           <div className="mt-4 flex gap-3 rounded-2xl border border-green-100 bg-white/80 p-4">
             <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-green-700" />
             <p className="text-xs leading-5 text-[#344054]">
-              This is a visual preview. Product selection and activation are not
+              Demo images and prices are for preview only. Activation is not
               connected yet.
             </p>
           </div>
-
-          <Button
-            className="mt-4 w-full rounded-full bg-linear-to-r from-green-600 to-emerald-500 text-white hover:brightness-105 disabled:opacity-70"
-            disabled
-            size="lg"
-          >
-            <Check aria-hidden="true" />
-            Proceed to Activate
-            <ArrowRight aria-hidden="true" />
-          </Button>
         </div>
 
-        <ul className="space-y-3" aria-label="Activation plan products">
-          {activationProducts.map(({ name, image, price }) => (
-            <li key={name}>
-              <Card className="border border-emerald-100/80 bg-white/95 py-0 shadow-none">
-                <CardContent className="flex flex-col gap-4 px-4 py-2 sm:flex-row sm:items-center sm:gap-4 sm:px-5 sm:py-2">
-                  <span
-                    aria-hidden="true"
-                    className="grid size-5 shrink-0 place-items-center self-start rounded-md border-2 border-green-600 sm:self-center"
-                  />
+        <ul className="space-y-3" aria-label="Activation plan demo products">
+          {registrationProducts.map(({ image, price }, index) => (
+            <li key={image}>
+              <Card className="border border-emerald-100/80 bg-white/95 py-0">
+                <CardContent className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-3 sm:flex sm:gap-4 sm:p-5">
                   <Image
-                    alt={name}
-                    className="size-16 shrink-0 rounded-xl object-cover sm:size-18"
-                    height={120}
-                    sizes="(min-width: 640px) 72px, 64px"
+                    alt={`Demo product ${index + 1}`}
+                    className="size-20 shrink-0 rounded-2xl object-cover sm:size-24"
+                    height={96}
+                    sizes="96px"
                     src={image}
-                    width={120}
+                    width={96}
                   />
                   <div className="min-w-0 flex-1">
-                    <Badge className="rounded-full border border-green-200 bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
-                      Activation Product
-                    </Badge>
-                    <CardTitle className="mt-1.5 font-heading text-lg font-bold text-[#26372a]">
-                      {name}
+                    <p className="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                      Demo Product
+                    </p>
+                    <CardTitle className="mt-2 font-heading text-lg font-bold text-[#26372a]">
+                      Product {String(index + 1).padStart(2, "0")}
                     </CardTitle>
                   </div>
-                  <div className="flex items-center justify-between gap-4 border-t border-border/70 pt-3 sm:ml-2 sm:flex-col sm:items-end sm:justify-center sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
+                  <div className="col-span-2 flex items-center justify-between gap-4 border-t border-border/70 pt-3 sm:col-span-1 sm:ml-2 sm:flex-col sm:items-end sm:justify-center sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
                     <div className="sm:text-right">
                       <p className="text-xs text-muted-foreground">Price</p>
                       <p className="font-heading text-xl font-bold text-green-700">
-                        BDT {price}
+                        ৳ {price}
                       </p>
                     </div>
                     <Button
@@ -427,12 +382,12 @@ const metricLabels = ["Active Members", "Countries", "Community Experience"]
 
 export function StatisticsSection() {
   return (
-    <section className="bg-[#f7fbf7] py-16 sm:py-20" aria-labelledby="community-stats">
+    <section className="bg-[#f7fbf7] py-14 sm:py-20" aria-labelledby="community-stats">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
-          <Badge className="rounded-full border border-primary/15 bg-white px-3 py-1.5 text-xs font-semibold text-primary">
+          <p className="font-heading text-base font-bold text-secondary-foreground sm:text-lg">
             Community statistics
-          </Badge>
+          </p>
           <h2
             className="mt-4 font-heading text-3xl font-bold tracking-tight text-[#202c24] sm:text-4xl"
             id="community-stats"
@@ -455,35 +410,6 @@ export function StatisticsSection() {
               </CardContent>
             </Card>
           ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-export function FinalCtaSection() {
-  return (
-    <section className="px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-linear-to-br from-[#237c3b] via-[#2e9448] to-[#48ae60] px-6 py-12 text-white shadow-xl shadow-green-900/10 sm:px-12 sm:py-16">
-        <div className="pointer-events-none absolute -top-20 right-20 size-64 rounded-full border border-white/15" />
-        <div className="pointer-events-none absolute -right-10 -bottom-36 size-80 rounded-full border border-white/15" />
-        <div className="relative max-w-3xl">
-          <Badge className="border border-white/20 bg-white/10 text-white">
-            Your next step starts here
-          </Badge>
-          <h2 className="mt-5 font-heading text-3xl font-bold leading-tight sm:text-4xl">
-            Ready to Build a Better Future?
-          </h2>
-          <p className="mt-4 max-w-2xl text-base leading-7 text-white/85">
-            Join our community today and take the first step towards shared
-            success.
-          </p>
-          <Button asChild className="mt-7 bg-white text-[#237c3b] hover:bg-white/90 hover:text-[#237c3b]">
-            <Link href="#activation-plan">
-              View Activation Plan
-              <ArrowRight aria-hidden="true" />
-            </Link>
-          </Button>
         </div>
       </div>
     </section>
