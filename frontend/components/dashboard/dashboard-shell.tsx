@@ -206,7 +206,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                   aria-current={isActive ? "page" : undefined}
                   className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold transition-colors ${
                     isActive
-                      ? "bg-[#eaf6ed] text-[#278344]"
+                      ? "bg-[#FFF1E8] text-[#EA6925]"
                       : "text-[#667269] hover:bg-[#f5f7f4] hover:text-[#26392b]"
                   }`}
                   href={item.href}
@@ -215,7 +215,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                   <Icon aria-hidden="true" className="size-4.5" />
                   {item.label}
                   {isActive && (
-                    <span className="ml-auto size-1.5 rounded-full bg-[#35a852]" />
+                    <span className="ml-auto size-1.5 rounded-full bg-[#EA6925]" />
                   )}
                 </Link>
               )
@@ -280,7 +280,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                           aria-current={isActive ? "page" : undefined}
                           className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold transition-colors ${
                             isActive
-                              ? "bg-[#eaf6ed] text-[#278344]"
+                              ? "bg-[#FFF1E8] text-[#EA6925]"
                               : "text-[#667269] hover:bg-[#f5f7f4] hover:text-[#26392b]"
                           }`}
                           href={item.href}
@@ -333,7 +333,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             <div className="ml-auto flex items-center gap-3">
               <span
                 aria-label={`Wallet balance ${walletBalance}`}
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-[#f5f8f3] px-3 text-[#43824e]"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-[#f5f8f3] px-3 text-[#EA6925]"
                 role="group"
               >
                 <Wallet aria-hidden="true" className="size-4.5" />
@@ -341,7 +341,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                   {walletBalance}
                 </span>
               </span>
-              <span className="grid size-10 place-items-center rounded-full bg-[#eaf6ed] text-sm font-bold text-[#278344]">
+              <span className="grid size-10 place-items-center rounded-full bg-[#FFF1E8] text-sm font-bold text-[#EA6925]">
                 {user ? (
                   getInitials(user.full_name)
                 ) : (

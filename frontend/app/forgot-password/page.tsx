@@ -57,7 +57,7 @@ export default function ForgotPasswordPage() {
               </div>
 
               <Button
-                className="w-full bg-linear-to-r from-green-600 to-emerald-500 text-white hover:brightness-105 disabled:opacity-70"
+                className="w-full bg-linear-to-r from-orange-500 to-orange-600 text-white hover:brightness-105 disabled:opacity-70"
                 disabled
                 size="lg"
                 type="submit"
@@ -69,7 +69,7 @@ export default function ForgotPasswordPage() {
             </form>
 
             <div className="flex items-start gap-3 border-t border-border/70 pt-5">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#e9f6eb] text-primary">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#FFF1E8] text-primary">
                 <ShieldCheck aria-hidden="true" className="size-5" />
               </span>
               <p className="text-xs leading-5 text-muted-foreground">

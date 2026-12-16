@@ -27,6 +27,7 @@ from app.database import (
     engine,
     ensure_purchase_order_review_note_column,
     ensure_referral_columns,
+    ensure_user_member_type_column,
     ensure_wallet_balance_column,
     get_db,
 )
@@ -38,6 +39,7 @@ from app.schemas import (
     DirectReferralActivationResponse,
     LoginRequest,
     PaymentConfigResponse,
+    PublicStatsResponse,
     PurchaseOrderResponse,
     ReferralGenerationResponse,
     ReferralNetworkMemberResponse,
@@ -83,6 +85,7 @@ logger = logging.getLogger(__name__)
 async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
     Base.metadata.create_all(bind=engine)
     ensure_wallet_balance_column(engine)
+    ensure_user_member_type_column(engine)
     ensure_referral_columns(engine)
     ensure_purchase_order_review_note_column(engine)
     yield
@@ -190,6 +193,35 @@ def health() -> dict[str, str]:
         ) from exc
 
     return {"status": "ok", "database": "connected"}
+
+
+@app.get("/api/public/stats", response_model=PublicStatsResponse)
+def public_stats(db: Session = Depends(get_db)) -> PublicStatsResponse:
+    total_users = db.scalar(select(func.count(User.id))) or 0
+    now = datetime.now(timezone.utc)
+    active_users = (
+        db.scalar(
+            select(func.count(func.distinct(PurchaseOrder.user_id))).where(
+                PurchaseOrder.order_type == "activation",
+                PurchaseOrder.status == "approved",
+                PurchaseOrder.reviewed_at >= now
+                - timedelta(days=ACTIVATION_WINDOW_DAYS),
+                PurchaseOrder.reviewed_at <= now,
+            )
+        )
+        or 0
+    )
+    total_chp_members = (
+        db.scalar(
+            select(func.count(User.id)).where(User.member_type == "chp")
+        )
+        or 0
+    )
+    return PublicStatsResponse(
+        total_users=total_users,
+        active_users=active_users,
+        total_chp_members=total_chp_members,
+    )
 
 
 @app.post("/api/auth/register", response_model=AuthResponse, status_code=201)

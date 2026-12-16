@@ -29,6 +29,13 @@ class User(Base):
     phone: Mapped[str] = mapped_column(String(16), unique=True, index=True)
     referral_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
     own_referral_code: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    member_type: Mapped[str] = mapped_column(
+        String(16),
+        nullable=False,
+        default="user",
+        server_default=text("'user'"),
+        index=True,
+    )
     referred_by_user_id: Mapped[int | None] = mapped_column(
         ForeignKey("users.id"),
         nullable=True,

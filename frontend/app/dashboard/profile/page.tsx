@@ -27,7 +27,7 @@ export default function DashboardProfilePage() {
   return (
     <section aria-labelledby="profile-title">
       <div className="mb-6">
-        <p className="text-sm font-semibold text-[#43824e]">Your account</p>
+        <p className="text-sm font-semibold text-[#EA6925]">Your account</p>
         <h1
           className="mt-2 font-heading text-3xl font-bold tracking-tight text-[#26392b] sm:text-4xl"
           id="profile-title"
@@ -51,14 +51,14 @@ export default function DashboardProfilePage() {
         <div className="grid gap-5 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
           <Card className="rounded-2xl border-0 bg-white py-0 shadow-[0_4px_18px_-12px_rgba(30,52,36,0.24)] ring-1 ring-[#e9eee8]">
             <CardContent className="flex flex-col items-center px-6 py-9 text-center">
-              <span className="grid size-20 place-items-center rounded-full bg-[#eaf6ed] font-heading text-2xl font-bold text-[#278344]">
+              <span className="grid size-20 place-items-center rounded-full bg-[#FFF1E8] font-heading text-2xl font-bold text-[#EA6925]">
                 {getMemberInitials(user.full_name)}
               </span>
               <h2 className="mt-4 font-heading text-xl font-bold text-[#2c3b30]">
                 {user.full_name}
               </h2>
               <p className="mt-1 text-sm text-[#849087]">Community member</p>
-              <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#eaf6ed] px-3.5 py-2 text-sm font-bold text-[#278344]">
+              <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#FFF1E8] px-3.5 py-2 text-sm font-bold text-[#EA6925]">
                 <Hash aria-hidden="true" className="size-4" />
                 {formatMemberId(user.id)}
               </span>
@@ -89,7 +89,7 @@ export default function DashboardProfilePage() {
                 </span>
               </div>
               <div className="flex items-center gap-4 py-4">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#eaf6ed] text-[#278344]">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#FFF1E8] text-[#EA6925]">
                   <UserRound aria-hidden="true" className="size-4" />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -115,7 +115,7 @@ export default function DashboardProfilePage() {
                 </span>
               </div>
               <div className="flex items-center gap-4 py-4">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#f5f8f3] text-[#43824e]">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#f5f8f3] text-[#EA6925]">
                   <CalendarDays aria-hidden="true" className="size-4" />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -128,7 +128,7 @@ export default function DashboardProfilePage() {
                 </span>
               </div>
               <div className="flex items-center gap-4 py-4">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#eaf6ed] text-[#278344]">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#FFF1E8] text-[#EA6925]">
                   <BadgeCheck aria-hidden="true" className="size-4" />
                 </span>
                 <span className="min-w-0 flex-1">

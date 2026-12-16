@@ -18,10 +18,15 @@ For Docker Compose, copy `.env.example` to `.env`. To use Supabase, replace
 - Frontend: <http://localhost:3000>
 - FastAPI docs: <http://localhost:8000/docs>
 - API and database health: <http://localhost:8000/api/health>
+- Public aggregate community stats: <http://localhost:8000/api/public/stats>
 - PostgreSQL: `localhost:5432` (`community_hub` / `community_hub`)
 
 The database health endpoint executes a query against PostgreSQL and returns
-HTTP 503 if the database is unavailable. PostgreSQL data is kept in the
+HTTP 503 if the database is unavailable. The public stats endpoint returns
+aggregate registered-user and CHP-member counts without exposing user records.
+Existing accounts default to the regular user type, so the CHP count remains
+zero until a separate CHP registration flow is added. Active users are accounts
+with an approved activation in the last 30 days. PostgreSQL data is kept in the
 `postgres_data` Docker volume.
 
 ## Run services locally

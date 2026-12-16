@@ -47,7 +47,7 @@ function DownlineMember({
             </span>
           </span>
         </div>
-        <span className="rounded-full bg-[#f5f8f3] px-3 py-1.5 text-xs font-semibold text-[#43824e]">
+        <span className="rounded-full bg-[#f5f8f3] px-3 py-1.5 text-xs font-semibold text-[#EA6925]">
           {member.direct_referrals.toLocaleString("en-BD")} direct{" "}
           {member.direct_referrals === 1 ? "referral" : "referrals"}
         </span>
@@ -89,7 +89,7 @@ function SummaryCard({
           </span>
           <span className="mt-1 block text-xs text-[#8a958c]">{detail}</span>
         </span>
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#eaf6ed] text-[#278344]">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#FFF1E8] text-[#EA6925]">
           <Icon aria-hidden="true" className="size-5" />
         </span>
       </CardContent>
@@ -136,7 +136,7 @@ export default function MyHubPage() {
   return (
     <section aria-labelledby="my-hub-title">
       <div className="mb-6">
-        <p className="text-sm font-semibold text-[#43824e]">Your community</p>
+        <p className="text-sm font-semibold text-[#EA6925]">Your community</p>
         <h1
           className="mt-2 font-heading text-3xl font-bold tracking-tight text-[#26392b] sm:text-4xl"
           id="my-hub-title"
@@ -219,7 +219,7 @@ export default function MyHubPage() {
           <div className="flex items-center gap-3 border-b border-[#f0f3ef] py-4">
             <UsersRound
               aria-hidden="true"
-              className="size-4 shrink-0 text-[#43824e]"
+              className="size-4 shrink-0 text-[#EA6925]"
             />
             <span className="min-w-0">
               <span className="block text-xs text-[#849087]">Full name</span>
@@ -240,7 +240,7 @@ export default function MyHubPage() {
           <div className="flex items-center gap-3 border-b border-[#f0f3ef] py-4">
             <Network
               aria-hidden="true"
-              className="size-4 shrink-0 text-[#43824e]"
+              className="size-4 shrink-0 text-[#EA6925]"
             />
             <span className="min-w-0">
               <span className="block text-xs text-[#849087]">Referral code</span>
@@ -253,7 +253,7 @@ export default function MyHubPage() {
           <div className="flex items-center gap-3 border-b border-[#f0f3ef] py-4">
             <CalendarDays
               aria-hidden="true"
-              className="size-4 shrink-0 text-[#43824e]"
+              className="size-4 shrink-0 text-[#EA6925]"
             />
             <span className="min-w-0">
               <span className="block text-xs text-[#849087]">Member since</span>

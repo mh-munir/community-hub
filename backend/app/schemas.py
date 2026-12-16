@@ -169,6 +169,12 @@ class PaymentConfigResponse(BaseModel):
     shop_products: dict[str, Decimal]
 
 
+class PublicStatsResponse(BaseModel):
+    total_users: int
+    active_users: int
+    total_chp_members: int
+
+
 class ReferralGenerationResponse(BaseModel):
     generation: int
     member_count: int

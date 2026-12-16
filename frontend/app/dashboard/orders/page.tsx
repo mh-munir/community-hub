@@ -142,7 +142,7 @@ export default function DashboardOrdersPage() {
   return (
     <section aria-labelledby="orders-title">
       <div className="mb-6">
-        <p className="text-sm font-semibold text-[#43824e]">Purchases</p>
+        <p className="text-sm font-semibold text-[#EA6925]">Purchases</p>
         <h1
           className="mt-2 font-heading text-3xl font-bold tracking-tight text-[#26392b] sm:text-4xl"
           id="orders-title"
@@ -178,7 +178,7 @@ export default function DashboardOrdersPage() {
         <Card className="rounded-2xl border-0 bg-white py-0 shadow-sm ring-1 ring-[#e9eee8]">
           <CardHeader className="px-5 pt-5 sm:px-6">
             <CardTitle className="flex items-center gap-2 text-lg font-bold text-[#2c3b30]">
-              <ShoppingBag aria-hidden="true" className="size-5 text-[#43824e]" />
+              <ShoppingBag aria-hidden="true" className="size-5 text-[#EA6925]" />
               Submit a paid order
             </CardTitle>
             <CardDescription>
@@ -199,7 +199,7 @@ export default function DashboardOrdersPage() {
                   <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#e3eae2] p-3.5">
                     <input
                       checked={orderType === "activation"}
-                      className="mt-1 accent-[#278344]"
+                      className="mt-1 accent-[#EA6925]"
                       name="orderType"
                       onChange={() => setOrderType("activation")}
                       type="radio"
@@ -216,7 +216,7 @@ export default function DashboardOrdersPage() {
                   <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#e3eae2] p-3.5">
                     <input
                       checked={orderType === "shop"}
-                      className="mt-1 accent-[#278344]"
+                      className="mt-1 accent-[#EA6925]"
                       name="orderType"
                       onChange={() => setOrderType("shop")}
                       type="radio"
@@ -245,7 +245,7 @@ export default function DashboardOrdersPage() {
                         >
                           <input
                             checked={(quantities[name] ?? 0) > 0}
-                            className="size-4 accent-[#278344]"
+                            className="size-4 accent-[#EA6925]"
                             onChange={(event) =>
                               setQuantities((current) => ({
                                 ...current,
@@ -293,7 +293,7 @@ export default function DashboardOrdersPage() {
                     <span className="text-sm font-semibold text-[#526056]">
                       Order total
                     </span>
-                    <span className="font-heading text-xl font-bold text-[#278344]">
+                    <span className="font-heading text-xl font-bold text-[#EA6925]">
                       {formatTaka(amount)}
                     </span>
                   </div>
@@ -365,7 +365,7 @@ export default function DashboardOrdersPage() {
         <Card className="rounded-2xl border-0 bg-white py-0 shadow-sm ring-1 ring-[#e9eee8]">
           <CardHeader className="px-5 pt-5 sm:px-6">
             <CardTitle className="flex items-center gap-2 text-lg font-bold text-[#2c3b30]">
-              <Clock3 aria-hidden="true" className="size-5 text-[#43824e]" />
+              <Clock3 aria-hidden="true" className="size-5 text-[#EA6925]" />
               Order history
             </CardTitle>
             <CardDescription>
@@ -389,7 +389,7 @@ export default function DashboardOrdersPage() {
                     <div className="flex items-center gap-2">
                       <PackageCheck
                         aria-hidden="true"
-                        className="size-4 text-[#43824e]"
+                        className="size-4 text-[#EA6925]"
                       />
                       <h2 className="text-sm font-bold text-[#35433a]">
                         Order #{order.id}
@@ -403,7 +403,7 @@ export default function DashboardOrdersPage() {
                     {order.order_type} · {order.payment_method} ·{" "}
                     {order.transaction_id}
                   </p>
-                  <p className="mt-1 text-sm font-bold text-[#278344]">
+                  <p className="mt-1 text-sm font-bold text-[#EA6925]">
                     {formatTaka(order.total_amount)}
                   </p>
                   <p className="mt-1 text-xs text-[#849087]">

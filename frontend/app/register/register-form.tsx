@@ -132,7 +132,7 @@ export function RegisterSubmitButton() {
 
   return (
     <Button
-      className="w-full bg-linear-to-r from-green-600 to-emerald-500 text-white hover:brightness-105 disabled:opacity-70"
+      className="w-full bg-linear-to-r from-orange-500 to-orange-600 text-white hover:brightness-105 disabled:opacity-70"
       disabled={!isReady || isSubmitting}
       size="lg"
       type="submit"

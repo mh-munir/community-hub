@@ -1,6 +1,6 @@
 import Image from "next/image"
-import Link from "next/link"
 import { Separator } from "@/components/ui/separator"
+import { SectionAnchor } from "@/components/layout/section-anchor"
 
 const quickLinks = [
   { href: "#home", label: "Home" },
@@ -20,11 +20,11 @@ const programmeLinks = [
 
 export function SiteFooter() {
   return (
-    <footer className="bg-[#173c26] text-white">
+    <footer className="bg-[#7A310C] text-white">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.2fr_0.8fr_1.2fr]">
           <div>
-            <Link aria-label="Community Hub home" href="#home">
+            <SectionAnchor aria-label="Community Hub home" href="#home">
               <Image
                 alt="Community Hub"
                 className="h-auto w-36 rounded-md"
@@ -32,7 +32,7 @@ export function SiteFooter() {
                 src="/community-hub-logo.png"
                 width={210}
               />
-            </Link>
+            </SectionAnchor>
             <p className="mt-4 max-w-xs text-sm leading-6 text-white/70">
               Connect, care, and create a better future—together.
             </p>
@@ -46,12 +46,12 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-3">
               {quickLinks.map((link) => (
                 <li key={link.href}>
-                  <Link
+                  <SectionAnchor
                     className="text-sm text-white/70 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                     href={link.href}
                   >
                     {link.label}
-                  </Link>
+                  </SectionAnchor>
                 </li>
               ))}
             </ul>
@@ -62,7 +62,7 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-3">
               {programmeLinks.map((link) => (
                 <li key={link.label}>
-                  <Link
+                  <SectionAnchor
                     className="text-sm text-white/70 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                     href={link.href}
                   >
@@ -73,7 +73,7 @@ export function SiteFooter() {
                         <span>{link.description}</span>
                       </>
                     )}
-                  </Link>
+                  </SectionAnchor>
                 </li>
               ))}
             </ul>

@@ -96,7 +96,7 @@ export default function AdminOrdersPage() {
     <main className="min-h-screen bg-[#f6f8f5] px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
         <div className="mb-6">
-          <p className="text-sm font-semibold text-[#43824e]">Administration</p>
+          <p className="text-sm font-semibold text-[#EA6925]">Administration</p>
           <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight text-[#26392b] sm:text-4xl">
             Order review
           </h1>
@@ -109,7 +109,7 @@ export default function AdminOrdersPage() {
         <Card className="rounded-2xl border-0 bg-white py-0 shadow-sm ring-1 ring-[#e9eee8]">
           <CardHeader className="px-5 pt-5 sm:px-6">
             <CardTitle className="flex items-center gap-2 text-lg font-bold text-[#2c3b30]">
-              <ShieldCheck aria-hidden="true" className="size-5 text-[#43824e]" />
+              <ShieldCheck aria-hidden="true" className="size-5 text-[#EA6925]" />
               Secure admin access
             </CardTitle>
             <CardDescription>
@@ -184,7 +184,7 @@ export default function AdminOrdersPage() {
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-3 text-base font-bold text-[#278344]">
+                  <p className="mt-3 text-base font-bold text-[#EA6925]">
                     Total {formatTaka(order.total_amount)}
                   </p>
                   <label className="mt-4 block max-w-xl space-y-2 text-xs font-semibold text-[#526056]">

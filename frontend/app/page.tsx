@@ -5,7 +5,6 @@ import {
   BenefitsSection,
   HowItWorksSection,
   ActivationPlanSection,
-  StatisticsSection,
 } from "@/components/home/sections"
 import { HeroSection } from "@/components/home/hero-section"
 import { OurShopSection } from "@/components/home/our-shop-section"
@@ -21,7 +20,6 @@ export default function Home() {
         <HowItWorksSection />
         <AboutSection />
         <OurShopSection />
-        <StatisticsSection />
       </main>
       <SiteFooter />
     </>

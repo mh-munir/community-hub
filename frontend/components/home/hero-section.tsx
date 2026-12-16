@@ -1,123 +1,253 @@
+"use client"
+
+import { useEffect, useState } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import {
-  ArrowDownRight,
   ArrowRight,
-  Check,
+  Activity,
   Heart,
-  Sparkles,
+  Play,
   UsersRound,
-  UserRound,
 } from "lucide-react"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
+import { getPublicStats, type PublicStats } from "@/lib/commerce-api"
 
 export function HeroSection() {
+  const [stats, setStats] = useState<PublicStats | null>(null)
+
+  useEffect(() => {
+    let active = true
+    void getPublicStats()
+      .then((result) => {
+        if (active) setStats(result)
+      })
+      .catch((error: unknown) => {
+        if (active) console.error("Could not load community statistics.", error)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
   return (
     <section
-      className="relative isolate overflow-hidden bg-[radial-gradient(ellipse_at_80%_15%,rgba(220,252,231,0.8),transparent_35%),linear-gradient(180deg,#ffffff,#f8fcf8)]"
+      className="relative isolate overflow-hidden bg-[#fff9f4] py-10 sm:py-12 lg:py-14"
       id="home"
     >
-      <div className="pointer-events-none absolute -top-32 -right-32 -z-10 size-96 rounded-full bg-primary/5 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-0 -left-40 -z-10 size-96 rounded-full bg-amber-200/20 blur-3xl" />
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8 lg:px-8 lg:py-24">
-        <div className="max-w-2xl">
-          <p className="mb-5 inline-flex items-center gap-2 font-heading text-base font-bold text-secondary-foreground sm:text-lg">
-            <Sparkles aria-hidden="true" className="size-4" />
-            Welcome to Community Hub
-          </p>
-          <h1 className="font-heading text-3xl font-extrabold leading-[1.1] tracking-tight text-[#272323] sm:text-6xl xl:text-[64px]">
-            <span className="block">Let's do it</span>
-            <span className="block text-primary">Together we grow</span>
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 hidden size-full xl:block"
+        preserveAspectRatio="none"
+        viewBox="0 0 1600 760"
+      >
+        <defs>
+          <linearGradient id="hero-orange-wave" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0%" stopColor="#ffad24" />
+            <stop offset="100%" stopColor="#f04416" />
+          </linearGradient>
+          <linearGradient id="hero-soft-wave" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0%" stopColor="#fff8f2" />
+            <stop offset="100%" stopColor="#ffddb8" />
+          </linearGradient>
+          <radialGradient id="hero-image-glow">
+            <stop offset="0%" stopColor="#ffdcb7" stopOpacity=".85" />
+            <stop offset="75%" stopColor="#ffe8d2" stopOpacity=".45" />
+            <stop offset="100%" stopColor="#fff9f4" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="hero-orb">
+            <stop offset="0%" stopColor="#ffd948" />
+            <stop offset="100%" stopColor="#ff8700" />
+          </radialGradient>
+          <pattern
+            height="19"
+            id="hero-dot-pattern"
+            patternUnits="userSpaceOnUse"
+            width="19"
+          >
+            <circle cx="3" cy="3" fill="#f28a53" r="2" />
+          </pattern>
+        </defs>
+        <path
+          d="M0 0h390c-48 54-107 71-181 59C117 47 64 80 0 145Z"
+          fill="url(#hero-soft-wave)"
+          opacity=".9"
+        />
+        <path
+          d="M0 0h320c-33 38-84 56-149 46C106 37 53 73 0 119Z"
+          fill="url(#hero-orange-wave)"
+        />
+        <ellipse
+          cx="1180"
+          cy="340"
+          fill="url(#hero-image-glow)"
+          rx="420"
+          ry="320"
+        />
+        <ellipse
+          cx="850"
+          cy="165"
+          fill="url(#hero-dot-pattern)"
+          opacity=".16"
+          rx="260"
+          ry="112"
+        />
+        <ellipse
+          cx="1450"
+          cy="160"
+          fill="url(#hero-dot-pattern)"
+          opacity=".62"
+          rx="95"
+          ry="72"
+        />
+        <ellipse
+          cx="700"
+          cy="665"
+          fill="url(#hero-dot-pattern)"
+          opacity=".38"
+          rx="130"
+          ry="55"
+        />
+        <path
+          d="M0 653c151-72 250-5 379 37 165 54 278-29 418-72 151-46 260 27 398 62 159 40 280-13 405-87v167H0Z"
+          fill="url(#hero-soft-wave)"
+        />
+        <path
+          d="M970 760c138-81 278-27 400-77 99-41 153-103 230-131v208Z"
+          fill="#ffd9ad"
+          opacity=".9"
+        />
+        <path
+          d="M1092 760c126-58 246-27 356-87 63-34 108-76 152-93v180Z"
+          fill="url(#hero-orange-wave)"
+        />
+        <circle cx="795" cy="102" fill="url(#hero-orb)" r="9" />
+        <circle cx="790" cy="368" fill="url(#hero-orb)" r="8" />
+        <circle cx="1530" cy="286" fill="#ffc34c" opacity=".8" r="26" />
+        <circle cx="870" cy="584" fill="#ffb238" opacity=".75" r="6" />
+      </svg>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden xl:hidden"
+      >
+        <div className="absolute -left-10 -top-12 h-32 w-[76%] rounded-br-[100%] bg-linear-to-br from-orange-500 to-amber-300 opacity-90" />
+        <div className="absolute left-3 top-3 h-16 w-36 bg-[radial-gradient(circle,_#f28a53_1.5px,_transparent_1.6px)] bg-size-5 opacity-60" />
+        <div className="absolute right-3 top-5 h-16 w-20 bg-[radial-gradient(circle,_#f28a53_1.5px,_transparent_1.6px)] bg-size-5 opacity-55" />
+        <div className="absolute left-1/2 top-[28%] size-[min(80vw,460px)] -translate-x-1/2 rounded-full bg-[#ffe4c8] opacity-45 blur-3xl" />
+        <div className="absolute -bottom-24 -left-[12%] h-48 w-[124%] rounded-[50%] bg-[#ffefdf]" />
+        <div className="absolute -bottom-16 -right-12 h-32 w-[62%] rounded-tl-[100%] bg-linear-to-br from-amber-300 to-orange-500" />
+        <div className="absolute -bottom-12 -right-12 h-24 w-[55%] rounded-tl-[100%] bg-[#ffd6a8] opacity-80" />
+      </div>
+      <div className="relative z-10 mx-auto grid w-full grid-cols-1 items-center gap-8 px-4 sm:px-6 md:grid-cols-[1.05fr_0.95fr] md:gap-6 md:px-6 lg:grid-cols-2 lg:gap-8 lg:pl-8 lg:pr-0 xl:gap-10 xl:pl-[max(2rem,calc((100%_-_80rem)_/_2_+_2rem))]">
+        <div className="order-1 mx-auto w-full max-w-[680px] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-700 md:mx-0">
+          <div className="mb-5 flex items-center gap-3">
+            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-[#FFF0DF] text-primary shadow-sm">
+              <UsersRound aria-hidden="true" className="size-9" strokeWidth={1.8} />
+            </span>
+            <span className="inline-flex items-center gap-3 rounded-full bg-[#FFF0DF] px-4 py-3 font-heading text-sm font-bold text-[#e9510c] sm:text-base">
+              Welcome to Community Hub
+              <span aria-hidden="true" className="size-2.5 rounded-full bg-emerald-500" />
+            </span>
+          </div>
+          <h1 className="font-heading text-[40px] font-extrabold leading-[1.08] tracking-tight text-[#1f2c4a] sm:text-5xl md:text-4xl lg:text-5xl xl:text-6xl 2xl:text-[64px]">
+            <span className="block">Let&apos;s do it,</span>
+            <span className="relative block w-fit pb-2 text-transparent bg-linear-to-r from-[#ffad24] via-[#ff751a] to-[#f04416] bg-clip-text">
+              Together we grow
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-2 left-[70%] h-1.5 w-28 -rotate-6 rounded-full bg-amber-400"
+              />
+            </span>
           </h1>
-          <p className="mt-6 max-w-xl text-sm leading-6 text-muted-foreground sm:text-lg sm:leading-7">
+          <p className="mt-5 max-w-xl text-sm font-medium leading-6 text-[#586681] sm:text-lg sm:leading-7">
             Either I Win or I Learn — But I Never Give Up.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Button asChild size="default">
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <Button
+              asChild
+              className="h-12 rounded-none bg-linear-to-r from-[#ffad24] via-[#ff7b18] to-[#f04416] px-6 font-bold text-white shadow-[0_12px_24px_-12px_rgba(240,68,22,0.65)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-12px_rgba(240,68,22,0.7)]"
+              size="default"
+            >
               <Link href="#activation-plan">
                 Join Our Community
                 <ArrowRight aria-hidden="true" />
               </Link>
             </Button>
+            <Button
+              asChild
+              className="h-12 gap-2 rounded-full px-2 pr-4 text-[#1f2c4a] transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-md"
+              variant="ghost"
+            >
+              <Link href="#about">
+                <span className="grid size-10 place-items-center rounded-full bg-white shadow-md">
+                  <Play aria-hidden="true" className="size-4 fill-current" />
+                </span>
+                Learn More
+              </Link>
+            </Button>
           </div>
-          <div className="mt-8 flex items-center gap-4">
-            <div className="flex -space-x-3" aria-hidden="true">
-              <Avatar className="border-2 border-white bg-[#e6f5e8] ring-2 ring-white">
-                <AvatarFallback className="bg-[#e6f5e8] text-[#288343]">
-                  <UserRound className="size-4" />
-                </AvatarFallback>
-              </Avatar>
-              <Avatar className="border-2 border-white bg-[#fff3df] ring-2 ring-white">
-                <AvatarFallback className="bg-[#fff3df] text-[#b77b1a]">
-                  <UserRound className="size-4" />
-                </AvatarFallback>
-              </Avatar>
-              <Avatar className="border-2 border-white bg-[#e8f2fb] ring-2 ring-white">
-                <AvatarFallback className="bg-[#e8f2fb] text-[#4380ab]">
-                  <UserRound className="size-4" />
-                </AvatarFallback>
-              </Avatar>
+          <div aria-live="polite" className="mt-8 w-full max-w-xl">
+            <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+              {[
+                {
+                  label: "Total Users",
+                  value: stats?.total_users,
+                  icon: UsersRound,
+                  iconClass: "bg-[#FFF0DF] text-primary",
+                },
+                {
+                  label: "Active Users",
+                  value: stats?.active_users,
+                  icon: Activity,
+                  iconClass: "bg-[#E8F8EA] text-[#16A34A]",
+                },
+                {
+                  label: "CHP",
+                  value: stats?.total_chp_members,
+                  icon: Heart,
+                  iconClass: "bg-[#F3E9FF] text-[#8B45D6]",
+                },
+              ].map(({ label, value, icon: Icon, iconClass }) => (
+                <Card
+                  className="min-w-0 rounded-[26px] border border-[#ffd9c2] bg-white/95 px-3 py-4 shadow-[0_14px_30px_-20px_rgba(234,105,37,0.58)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_34px_-18px_rgba(234,105,37,0.55)] sm:px-4 sm:py-5"
+                  key={label}
+                >
+                  <span className={`grid size-10 place-items-center rounded-full sm:size-11 ${iconClass}`}>
+                    <Icon aria-hidden="true" className="size-6" strokeWidth={1.8} />
+                  </span>
+                  <span className="mt-2 block truncate font-heading text-xl font-extrabold text-[#1f2c4a] sm:text-2xl">
+                    {typeof value === "number"
+                      ? value.toLocaleString("en-BD")
+                      : "—"}
+                  </span>
+                  <span className="mt-0.5 block truncate text-[10px] font-semibold text-[#586681] sm:text-xs">
+                    {label}
+                  </span>
+                </Card>
+              ))}
             </div>
-            <p className="max-w-xs text-sm leading-6 text-muted-foreground">
-              A welcoming space to learn, connect, and share ideas.
-            </p>
           </div>
         </div>
-
-        <div
-          aria-label="Illustration of people connecting and growing together"
-          className="relative mx-auto hidden aspect-square w-full max-w-135 lg:block"
-          role="img"
-        >
-          <div className="absolute inset-[8%] rounded-full bg-linear-to-br from-[#e7f6e8] via-white to-[#edf8e9] shadow-[inset_0_0_0_1px_rgba(53,168,82,0.1)]" />
-          <div className="absolute inset-[16%] rounded-full border border-primary/10" />
-          <div className="absolute inset-[25%] rounded-full border border-dashed border-primary/20" />
-          <div className="absolute top-[12%] right-[17%] size-16 rounded-full bg-linear-to-br from-amber-200 to-amber-400 shadow-lg shadow-amber-200/50" />
-          <div className="absolute bottom-[18%] left-[12%] size-5 rounded-full bg-[#81c784]" />
-          <div className="absolute top-[34%] right-[8%] size-3 rounded-full bg-[#67b7c8]" />
-          <div className="absolute bottom-[24%] right-[13%] size-4 rounded-full bg-amber-400" />
-
-          <div className="absolute top-1/2 left-1/2 flex size-[42%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-[42%] border border-white/80 bg-white/80 shadow-2xl shadow-green-900/10 backdrop-blur">
-            <div className="grid size-24 place-items-center rounded-full bg-linear-to-br from-[#e3f5e5] to-[#f8f8dc] text-primary sm:size-28">
-              <UsersRound aria-hidden="true" className="size-12 sm:size-14" strokeWidth={1.5} />
+        <div className="relative order-2 mx-auto w-full max-w-[720px] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-8 motion-safe:duration-1000 md:mx-0 md:max-w-none">
+          <div className="hero-image-enlarged relative md:-ml-[5%] md:w-[105%] xl:-ml-[10%] xl:w-[110%] 2xl:-ml-[20%] 2xl:w-[120%]">
+            <div className="relative aspect-7/5 w-full motion-safe:animate-[community-hero-float_7s_ease-in-out_infinite]">
+              <Image
+                alt="A diverse group sharing ideas and growing as a supportive community"
+                className="object-contain drop-shadow-[0_22px_26px_rgba(41,32,28,0.16)]"
+                fill
+                loading="eager"
+                unoptimized
+                sizes="(min-width: 1280px) calc(50vw - 52px), (min-width: 1024px) calc(50vw - 40px), (min-width: 768px) calc(50vw - 44px), (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2rem)"
+                src="/A Supportive Community Sticker Badge.png"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 hidden md:block"
+              >
+              </div>
             </div>
-            <p className="mt-4 text-center text-xs font-medium text-muted-foreground sm:text-sm">
-              People first
-            </p>
-            <p className="mt-1 text-center font-heading text-base font-bold text-[#276d3b] sm:text-lg">
-              Better, together
-            </p>
-          </div>
-
-          <Card className="absolute top-[17%] left-[1%] flex-row items-center gap-3 rounded-2xl border-white/80 bg-white/95 p-3 shadow-xl shadow-green-900/10 sm:p-4">
-            <span className="grid size-10 place-items-center rounded-xl bg-[#eaf7eb] text-primary">
-              <Heart aria-hidden="true" className="size-5" />
-            </span>
-            <span className="text-sm font-semibold text-foreground">
-              A supportive community
-            </span>
-          </Card>
-
-          <Card className="absolute right-[1%] bottom-[15%] flex-row items-center gap-3 rounded-2xl border-white/80 bg-white/95 p-3 shadow-xl shadow-green-900/10 sm:p-4">
-            <span className="grid size-10 place-items-center rounded-xl bg-[#fff5e3] text-[#b77b1a]">
-              <ArrowDownRight aria-hidden="true" className="size-5 -rotate-45" />
-            </span>
-            <span>
-              <span className="block text-sm font-semibold text-foreground">
-                Shared progress
-              </span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                One step at a time
-              </span>
-            </span>
-          </Card>
-
-          <div className="absolute top-[6%] left-[48%] grid size-9 place-items-center rounded-full bg-white text-amber-500 shadow-md">
-            <Sparkles aria-hidden="true" className="size-4" />
-          </div>
-          <div className="absolute bottom-[10%] left-[48%] grid size-8 place-items-center rounded-full bg-white text-primary shadow-md">
-            <Check aria-hidden="true" className="size-4" />
           </div>
         </div>
       </div>

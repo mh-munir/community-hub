@@ -72,7 +72,7 @@ function MetricCard({
           </p>
           <p className="mt-1 text-xs text-[#8a958c]">{detail}</p>
         </div>
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#eaf6ed] text-[#278344]">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#FFF1E8] text-[#EA6925]">
           <Icon aria-hidden="true" className="size-5" />
         </span>
       </CardContent>
@@ -223,7 +223,7 @@ export default function DashboardPage() {
         <span
           className={`grid size-10 shrink-0 place-items-center rounded-xl ${
             shareAndEarnEnabled
-              ? "bg-[#eaf6ed] text-[#278344]"
+              ? "bg-[#FFF1E8] text-[#EA6925]"
               : "bg-[#f1f3f0] text-[#7b857d]"
           }`}
         >
@@ -241,7 +241,7 @@ export default function DashboardPage() {
     <section aria-labelledby="overview-title">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold text-[#43824e]">
+          <p className="text-sm font-semibold text-[#EA6925]">
             Your account at a glance
           </p>
           <h1
@@ -255,7 +255,7 @@ export default function DashboardPage() {
           </p>
         </div>
         <Link
-          className="inline-flex w-fit items-center gap-2 rounded-xl bg-[#278344] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1f6935]"
+          className="inline-flex w-fit items-center gap-2 rounded-xl bg-[#EA6925] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#C65315]"
           href="/dashboard/profile"
         >
           View profile
@@ -280,7 +280,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <Card className="relative isolate mb-5 overflow-hidden rounded-3xl border-0 bg-gradient-to-br from-white via-[#fbfffc] to-[#effcf3] py-0 shadow-sm ring-1 ring-[#e1f1e5]">
+      <Card className="relative isolate mb-5 overflow-hidden rounded-3xl border-0 bg-linear-to-br from-white via-[#fbfffc] to-[#FFF6F0] py-0 shadow-sm ring-1 ring-[#FFE8D9]">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -right-16 -top-24 size-64 rounded-full bg-[#d9f9e3]/70 blur-3xl"
@@ -291,7 +291,7 @@ export default function DashboardPage() {
         />
         <CardHeader className="relative flex flex-col gap-4 px-5 pb-3 pt-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pt-6">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-[#c8efd2] bg-white/90 text-[#278344] shadow-sm">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-[#FFD7C0] bg-white/90 text-[#EA6925] shadow-sm">
               <CalendarDays aria-hidden="true" className="size-5" />
             </span>
             <div className="min-w-0">
@@ -307,7 +307,7 @@ export default function DashboardPage() {
               </CardDescription>
             </div>
           </div>
-          <span className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-[#d6f1dc] bg-white/90 px-3.5 py-2 text-xs font-bold text-[#278344] shadow-sm">
+          <span className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-[#FFE8D9] bg-white/90 px-3.5 py-2 text-xs font-bold text-[#EA6925] shadow-sm">
             <span className="size-2 rounded-full bg-[#20bb61]" />
             {hasEligibilityData
               ? `${referralSummary.activated_direct_referrals} / ${referralSummary.direct_referrals} active`
@@ -327,10 +327,10 @@ export default function DashboardPage() {
               <div className="flex flex-col items-center justify-center border-b border-[#e6efe7] pb-5 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-5">
                 <div
                   aria-label={`${referralSummary.activated_direct_referrals} of ${referralSummary.required_activated_direct_referrals} required referrals active`}
-                  className="grid size-32 place-items-center rounded-full p-[7px] shadow-[0_6px_24px_-16px_rgba(39,131,68,0.65)]"
+                  className="grid size-32 place-items-center rounded-full p-1.75 shadow-[0_6px_24px_-16px_rgba(39,131,68,0.65)]"
                   role="img"
                   style={{
-                    background: `conic-gradient(#29c66b ${activationProgressPercent}%, #e2f4e7 ${activationProgressPercent}% 100%)`,
+                    background: `conic-gradient(#F07A37 ${activationProgressPercent}%, #e2f4e7 ${activationProgressPercent}% 100%)`,
                   }}
                 >
                   <div className="grid size-full place-items-center rounded-full bg-white shadow-inner">
@@ -364,7 +364,7 @@ export default function DashboardPage() {
                       className="relative z-10 flex min-w-0 flex-col items-center text-center"
                       key={step}
                     >
-                      <span className="grid size-10 place-items-center rounded-full border border-[#d2f0d9] bg-[#e9f9ed] text-sm font-extrabold text-[#23a950] shadow-sm">
+                      <span className="grid size-10 place-items-center rounded-full border border-[#FFDCC8] bg-[#FFF1E8] text-sm font-extrabold text-[#EA6925] shadow-sm">
                         {index + 1}
                       </span>
                       <span className="mt-2 text-[11px] font-semibold leading-4 text-[#425348] sm:text-xs">
@@ -373,16 +373,16 @@ export default function DashboardPage() {
                     </div>
                   ))}
                 </div>
-                <div className="mt-5 flex items-center justify-center gap-2 rounded-full border border-[#ddf3e2] bg-[#effbf2] px-3 py-2.5 text-center text-[11px] font-semibold text-[#526c58] sm:text-xs">
+                <div className="mt-5 flex items-center justify-center gap-2 rounded-full border border-[#FFE8D9] bg-[#FFF6F0] px-3 py-2.5 text-center text-[11px] font-semibold text-[#526c58] sm:text-xs">
                   <LockKeyhole
                     aria-hidden="true"
-                    className="size-3.5 shrink-0 text-[#278344]"
+                    className="size-3.5 shrink-0 text-[#EA6925]"
                   />
                   <span>
                     At least{" "}
                     {referralSummary.required_activated_direct_referrals} active
                     to unlock{" "}
-                    <span className="font-extrabold text-[#21823e]">
+                    <span className="font-extrabold text-[#C65315]">
                       Share and Earn
                     </span>
                   </span>
@@ -405,7 +405,7 @@ export default function DashboardPage() {
                             <span
                               className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
                                 activation.is_active
-                                  ? "bg-[#e9f9ed] text-[#238144]"
+                                  ? "bg-[#FFF1E8] text-[#C65315]"
                                   : "bg-[#fff0d6] text-[#a75a17]"
                               }`}
                             >
@@ -451,7 +451,7 @@ export default function DashboardPage() {
                             <div
                               className={`h-full rounded-full transition-[width] ${
                                 activation.is_active
-                                  ? "bg-gradient-to-r from-[#91e7a5] to-[#28b85a]"
+                                  ? "bg-linear-to-r from-[#91e7a5] to-[#EA6925]"
                                   : "bg-[#d9d7d0]"
                               }`}
                               style={{
@@ -489,7 +489,7 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Link
-          className="block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#278344]"
+          className="block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA6925]"
           href="/dashboard/referrals"
         >
           <MetricCard
@@ -504,7 +504,7 @@ export default function DashboardPage() {
           />
         </Link>
         <Link
-          className="group block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#278344]"
+          className="group block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA6925]"
           href="/dashboard/my-hub"
         >
           <Card className="h-full rounded-2xl border-0 bg-white py-0 shadow-sm ring-1 ring-[#e9eee8] transition hover:-translate-y-0.5 hover:shadow-md">
@@ -524,7 +524,7 @@ export default function DashboardPage() {
                   Total team members · Open page
                 </span>
               </span>
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#eaf6ed] text-[#278344]">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#FFF1E8] text-[#EA6925]">
                 <Network aria-hidden="true" className="size-5" />
               </span>
             </CardContent>
@@ -544,7 +544,7 @@ export default function DashboardPage() {
         />
         {shareAndEarnEnabled ? (
           <Link
-            className="group block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#278344]"
+            className="group block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA6925]"
             href="/dashboard/share-and-earn"
           >
             {shareAndEarnCard}
@@ -565,7 +565,7 @@ export default function DashboardPage() {
                 Invite new members and track your generation rewards
               </CardDescription>
             </div>
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#eaf6ed] text-[#278344]">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#FFF1E8] text-[#EA6925]">
               <Network aria-hidden="true" className="size-5" />
             </span>
           </CardHeader>
@@ -574,13 +574,13 @@ export default function DashboardPage() {
             <div className="mt-2 flex flex-col gap-2 sm:flex-row">
               <input
                 aria-label="Your referral link"
-                className="min-w-0 flex-1 rounded-lg border border-[#dfe7df] bg-[#f8faf7] px-3 py-2.5 text-sm text-[#405045] outline-none focus:border-[#43824e] focus:ring-2 focus:ring-[#43824e]/15"
+                className="min-w-0 flex-1 rounded-lg border border-primary bg-[#f8faf7] px-3 py-2.5 text-sm text-[#405045] outline-none focus:border-[#EA6925] focus:ring-2 focus:ring-[#EA6925]/15"
                 readOnly
                 value={referralLink}
               />
               <button
                 aria-label="Copy referral link"
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#dfe7df] px-3 py-2.5 text-sm font-semibold text-[#43824e] transition-colors hover:bg-[#f5f8f3] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#dfe7df] px-3 py-2.5 text-sm font-semibold text-[#EA6925] transition-colors hover:bg-[#f5f8f3] disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={!referralLink}
                 onClick={copyReferralLink}
                 type="button"
@@ -590,12 +590,12 @@ export default function DashboardPage() {
               </button>
             </div>
             {copyNotice && (
-              <p aria-live="polite" className="mt-2 text-xs text-[#43824e]">
+              <p aria-live="polite" className="mt-2 text-xs text-[#EA6925]">
                 {copyNotice}
               </p>
             )}
             <Link
-              className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#278344] hover:text-[#1f6935]"
+              className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#EA6925] hover:text-[#C65315]"
               href="/dashboard/referrals"
             >
               Open referral details
@@ -634,11 +634,11 @@ export default function DashboardPage() {
                     className="flex items-center gap-3 rounded-xl bg-[#f8faf7] px-3 py-3"
                     key={`${product}-${index}`}
                   >
-                    <Package aria-hidden="true" className="size-4 text-[#43824e]" />
+                    <Package aria-hidden="true" className="size-4 text-[#EA6925]" />
                     <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[#35433a]">
                       {product}
                     </span>
-                    <span className="text-xs font-medium text-[#43824e]">
+                    <span className="text-xs font-medium text-[#EA6925]">
                       Selected
                     </span>
                   </li>
@@ -652,7 +652,7 @@ export default function DashboardPage() {
               </p>
             )}
             <Link
-              className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#278344] hover:text-[#1f6935]"
+              className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#EA6925] hover:text-[#C65315]"
               href="/dashboard/products"
             >
               View products

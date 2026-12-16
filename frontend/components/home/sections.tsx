@@ -1,5 +1,4 @@
 import type { ReactNode } from "react"
-import Link from "next/link"
 import Image from "next/image"
 import {
   ArrowRight,
@@ -20,6 +19,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { SectionAnchor } from "@/components/layout/section-anchor"
 import { registrationProducts } from "@/components/home/shop-products"
 import {
   Card,
@@ -103,8 +103,8 @@ export function BenefitsSection() {
               key={title}
             >
               <CardHeader className="gap-4">
-                <span className="grid size-12 place-items-center rounded-2xl bg-[#e9f6eb] text-primary transition-colors group-hover:bg-primary group-hover:text-white">
-                  <Icon aria-hidden="true" className="size-6" />
+                <span className="grid size-12 place-items-center rounded-2xl bg-[#FFF1E8] text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                  <Icon aria-hidden="true" className="size-8" />
                 </span>
                 <CardTitle className="text-lg font-semibold text-[#26372a]">
                   {title}
@@ -145,7 +145,7 @@ const reasons = [
 
 export function AboutSection() {
   return (
-    <section className="bg-[#f7fbf7] py-14 sm:py-20 lg:py-24" id="about">
+    <section className="bg-[#FFF9F5] py-14 sm:py-20 lg:py-24" id="about">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_0.85fr_1fr] lg:gap-10 lg:px-8">
         <div>
           <SectionHeading
@@ -154,10 +154,10 @@ export function AboutSection() {
             title="Your Growth, Our Priority."
           />
           <Button asChild className="mt-7" variant="outline">
-            <Link href="#how-it-works">
+            <SectionAnchor href="#how-it-works">
               Learn More
               <ArrowRight aria-hidden="true" />
-            </Link>
+            </SectionAnchor>
           </Button>
         </div>
 
@@ -165,9 +165,9 @@ export function AboutSection() {
           aria-hidden="true"
           className="relative mx-auto grid aspect-square w-full max-w-sm place-items-center"
         >
-          <div className="absolute inset-4 rounded-[35%] bg-linear-to-br from-[#ddf3e0] via-white to-[#fff3d8] shadow-inner" />
+          <div className="absolute inset-4 rounded-[35%] bg-linear-to-br from-[#FFE8D9] via-white to-[#fff3d8] shadow-inner" />
           <div className="absolute inset-12 rounded-full border border-dashed border-primary/20" />
-          <div className="relative grid size-40 place-items-center rounded-full border border-white bg-white/90 text-primary shadow-xl shadow-green-900/10 sm:size-48">
+          <div className="relative grid size-40 place-items-center rounded-full border border-white bg-white/90 text-primary shadow-xl shadow-orange-900/10 sm:size-48">
             <HeartHandshake className="size-20" strokeWidth={1.35} />
           </div>
           <span className="absolute top-[15%] right-[19%] grid size-12 place-items-center rounded-2xl bg-white text-amber-500 shadow-lg">
@@ -199,7 +199,6 @@ export function AboutSection() {
     </section>
   )
 }
-
 const steps = [
   {
     number: "01",
@@ -241,7 +240,7 @@ export function HowItWorksSection() {
           <div className="absolute top-7 right-[12%] left-[12%] hidden h-px bg-primary/20 lg:block" />
           {steps.map(({ number, icon: Icon, title, description }) => (
             <div className="relative flex flex-col items-center text-center" key={number}>
-              <span className="relative z-10 grid size-14 place-items-center rounded-full border-4 border-white bg-[#e9f6eb] text-primary shadow-sm ring-1 ring-primary/15">
+              <span className="relative z-10 grid size-14 place-items-center rounded-full border-4 border-white bg-[#FFF1E8] text-primary shadow-sm ring-1 ring-primary/15">
                 <Icon aria-hidden="true" className="size-6" />
               </span>
               <span className="mt-5 text-xs font-bold tracking-[0.18em] text-primary">
@@ -273,11 +272,11 @@ const activationHighlights: {
 export function ActivationPlanSection() {
   return (
     <section
-      className="relative isolate overflow-hidden bg-[linear-gradient(135deg,#ffffff_0%,#f4fcf6_55%,#effbf2_100%)] py-14 sm:py-20"
+      className="relative isolate overflow-hidden bg-[linear-gradient(135deg,#ffffff_0%,#FFF8F3_55%,#FFF6F0_100%)] py-14 sm:py-20"
       id="activation-plan"
     >
-      <div className="pointer-events-none absolute -top-32 left-[28%] -z-10 size-80 rounded-full bg-emerald-100/70 blur-3xl" />
-      <div className="pointer-events-none absolute -right-36 bottom-0 -z-10 size-96 rounded-full bg-green-100/70 blur-3xl" />
+      <div className="pointer-events-none absolute -top-32 left-[28%] -z-10 size-80 rounded-full bg-orange-100/70 blur-3xl" />
+      <div className="pointer-events-none absolute -right-36 bottom-0 -z-10 size-96 rounded-full bg-orange-100/70 blur-3xl" />
       <div className="mx-auto grid max-w-7xl items-start gap-8 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-8 lg:px-8">
         <div className="relative z-10">
           <p className="inline-flex items-center gap-2 font-heading text-base font-bold text-secondary-foreground sm:text-lg">
@@ -295,7 +294,7 @@ export function ActivationPlanSection() {
           <ul className="mt-5 space-y-2" aria-label="Activation plan highlights">
             {activationHighlights.map(({ icon: Icon, label }) => (
               <li className="flex items-center gap-3" key={label}>
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-green-100 text-green-700">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-orange-100 text-orange-700">
                   <Icon aria-hidden="true" className="size-5" />
                 </span>
                 <span className="text-sm font-medium text-[#344054]">
@@ -305,24 +304,24 @@ export function ActivationPlanSection() {
             ))}
           </ul>
 
-          <Card className="mt-4 overflow-hidden border-green-100 bg-linear-to-br from-green-100 via-emerald-50 to-white py-0 shadow-sm">
+          <Card className="mt-4 overflow-hidden border-orange-100 bg-linear-to-br from-orange-100 via-orange-50 to-white py-0 shadow-sm">
             <CardContent className="flex items-center justify-between gap-4 p-4 sm:p-5">
               <div>
                 <p className="text-sm font-semibold text-[#344054]">
                   Activation Price
                 </p>
-                <p className="mt-1 font-heading text-4xl font-extrabold leading-none text-green-700 sm:text-5xl">
+                <p className="mt-1 font-heading text-4xl font-extrabold leading-none text-orange-700 sm:text-5xl">
                   ৳ 350
                 </p>
               </div>
-              <span className="grid size-18 shrink-0 place-items-center rounded-full bg-white/80 text-green-600 shadow-sm sm:size-20">
+              <span className="grid size-18 shrink-0 place-items-center rounded-full bg-white/80 text-orange-600 shadow-sm sm:size-20">
                 <Gift aria-hidden="true" className="size-10 sm:size-12" />
               </span>
             </CardContent>
           </Card>
 
-          <div className="mt-4 flex gap-3 rounded-2xl border border-green-100 bg-white/80 p-4">
-            <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-green-700" />
+          <div className="mt-4 flex gap-3 rounded-2xl border border-orange-100 bg-white/80 p-4">
+            <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-orange-700" />
             <p className="text-xs leading-5 text-[#344054]">
               Demo images and prices are for preview only. Activation is not
               connected yet.
@@ -333,7 +332,7 @@ export function ActivationPlanSection() {
         <ul className="space-y-3" aria-label="Activation plan demo products">
           {registrationProducts.map(({ image, price }, index) => (
             <li key={image}>
-              <Card className="border border-emerald-100/80 bg-white/95 py-0">
+              <Card className="border border-orange-100/80 bg-white/95 py-0">
                 <CardContent className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-3 sm:flex sm:gap-4 sm:p-5">
                   <Image
                     alt={`Demo product ${index + 1}`}
@@ -344,7 +343,7 @@ export function ActivationPlanSection() {
                     width={96}
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                    <p className="inline-flex rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-700">
                       Demo Product
                     </p>
                     <CardTitle className="mt-2 font-heading text-lg font-bold text-[#26372a]">
@@ -354,12 +353,12 @@ export function ActivationPlanSection() {
                   <div className="col-span-2 flex items-center justify-between gap-4 border-t border-border/70 pt-3 sm:col-span-1 sm:ml-2 sm:flex-col sm:items-end sm:justify-center sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
                     <div className="sm:text-right">
                       <p className="text-xs text-muted-foreground">Price</p>
-                      <p className="font-heading text-xl font-bold text-green-700">
+                      <p className="font-heading text-xl font-bold text-orange-700">
                         ৳ {price}
                       </p>
                     </div>
                     <Button
-                      className="h-8 rounded-full border-green-300 px-4 text-xs text-green-700"
+                      className="h-8 rounded-full border-orange-300 px-4 text-xs text-orange-700"
                       disabled
                       size="sm"
                       variant="outline"
@@ -373,44 +372,6 @@ export function ActivationPlanSection() {
             </li>
           ))}
         </ul>
-      </div>
-    </section>
-  )
-}
-
-const metricLabels = ["Active Members", "Countries", "Community Experience"]
-
-export function StatisticsSection() {
-  return (
-    <section className="bg-[#f7fbf7] py-14 sm:py-20" aria-labelledby="community-stats">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="font-heading text-base font-bold text-secondary-foreground sm:text-lg">
-            Community statistics
-          </p>
-          <h2
-            className="mt-4 font-heading text-3xl font-bold tracking-tight text-[#202c24] sm:text-4xl"
-            id="community-stats"
-          >
-            Growing with intention.
-          </h2>
-          <p className="mt-4 text-sm leading-6 text-muted-foreground">
-            Live membership and activity data isn’t connected to this app yet.
-            These metrics will appear when verified data is available.
-          </p>
-        </div>
-        <div className="mt-10 grid gap-4 sm:grid-cols-3">
-          {metricLabels.map((label) => (
-            <Card className="border-border/70 bg-white text-center shadow-sm" key={label}>
-              <CardContent className="py-7">
-                <p className="font-heading text-3xl font-bold text-primary">—</p>
-                <p className="mt-2 text-sm font-medium text-muted-foreground">
-                  {label}
-                </p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
       </div>
     </section>
   )

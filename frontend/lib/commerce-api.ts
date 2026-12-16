@@ -79,6 +79,12 @@ export type StoreConfig = {
   shop_products: Record<string, string>
 }
 
+export type PublicStats = {
+  total_users: number
+  active_users: number
+  total_chp_members: number
+}
+
 export type PurchaseOrderItem = {
   name: string
   quantity: number
@@ -116,6 +122,10 @@ export async function getReferralNetwork() {
 
 export async function getStoreConfig() {
   return apiRequest<StoreConfig>("/api/payments/config")
+}
+
+export async function getPublicStats() {
+  return apiRequest<PublicStats>("/api/public/stats")
 }
 
 export async function getMyPurchaseOrders() {

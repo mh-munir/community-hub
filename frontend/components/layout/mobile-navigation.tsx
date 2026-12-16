@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { Menu } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { SectionAnchor } from "@/components/layout/section-anchor"
 import {
   Sheet,
   SheetClose,
@@ -42,12 +43,12 @@ export function MobileNavigation() {
         <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
           {links.map((link) => (
             <SheetClose asChild key={link.href}>
-              <Link
+              <SectionAnchor
                 className="rounded-lg px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 href={link.href}
               >
                 {link.label}
-              </Link>
+              </SectionAnchor>
             </SheetClose>
           ))}
         </nav>

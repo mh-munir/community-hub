@@ -21,6 +21,7 @@ from app.database import (
     build_database_url,
     ensure_purchase_order_review_note_column,
     ensure_referral_columns,
+    ensure_user_member_type_column,
     ensure_wallet_balance_column,
 )
 from app.models import UserSession
@@ -84,6 +85,7 @@ class AuthServiceTests(unittest.TestCase):
         self.assertTrue(verify_password(request.password, user.password_hash))
         self.assertEqual(user.selected_products, request.selected_products)
         self.assertEqual(user.own_referral_code, "CH01")
+        self.assertEqual(user.member_type, "user")
         self.assertEqual(user.wallet_balance, Decimal("0.00"))
         user_response = UserResponse.model_validate(user)
         self.assertEqual(user_response.wallet_balance, Decimal("0.00"))
@@ -109,6 +111,30 @@ class AuthServiceTests(unittest.TestCase):
                     text("SELECT wallet_balance FROM users WHERE id = 1")
                 ).scalar_one()
             self.assertEqual(balance, 0)
+        finally:
+            legacy_engine.dispose()
+
+    def test_existing_users_default_to_regular_member_type(self) -> None:
+        legacy_engine = create_engine("sqlite://")
+        try:
+            with legacy_engine.begin() as connection:
+                connection.execute(text("CREATE TABLE users (id INTEGER PRIMARY KEY)"))
+                connection.execute(text("INSERT INTO users (id) VALUES (1), (2)"))
+
+            ensure_user_member_type_column(legacy_engine)
+
+            with legacy_engine.connect() as connection:
+                member_types = connection.execute(
+                    text("SELECT member_type FROM users ORDER BY id")
+                ).scalars().all()
+            self.assertEqual(member_types, ["user", "user"])
+            self.assertIn(
+                "ix_users_member_type",
+                {
+                    index["name"]
+                    for index in inspect(legacy_engine).get_indexes("users")
+                },
+            )
         finally:
             legacy_engine.dispose()
 

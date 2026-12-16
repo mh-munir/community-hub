@@ -11,24 +11,24 @@
   --card-foreground: #202b25;
   --popover: #ffffff;
   --popover-foreground: #202b25;
-  --primary: #35a852;
+  --primary: #EA6925;
   --primary-foreground: #ffffff;
-  --secondary: #edf7ee;
-  --secondary-foreground: #267c3b;
+  --secondary: #FFF1E8;
+  --secondary-foreground: #C65315;
   --muted: #f5f7f4;
   --muted-foreground: #707c72;
-  --accent: #edf7ee;
-  --accent-foreground: #267c3b;
+  --accent: #FFF1E8;
+  --accent-foreground: #C65315;
   --destructive: #dc4545;
   --border: #e6ebe5;
-  --input: #e6ebe5;
-  --ring: #35a852;
+  --input: #EA6925;
+  --ring: #EA6925;
   --radius: 0.75rem;
   --text: #202b25;
-  --brand-yellow: #f9bc1f;
-  --brand-green: #45b62a;
-  --brand-button-yellow: #9c6500;
-  --brand-button-green: #267436;
+  --brand-yellow: #f9a06b;
+  --brand-green: #EA6925;
+  --brand-button-yellow: #F18444;
+  --brand-button-green: #EA6925;
   --brand-gradient: linear-gradient(
     110deg,
     var(--brand-button-yellow) 0%,
@@ -61,4 +61,34 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer utilities {
+  form :is(
+      input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+      select,
+      textarea,
+      button,
+      [data-slot="button"]
+    ) {
+    border-radius: 0;
+  }
+}
+
+@keyframes community-hero-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@media (min-width: 90rem) and (max-width: 95.999rem) {
+  .hero-image-enlarged {
+    margin-left: -17%;
+    width: 117%;
+  }
 }

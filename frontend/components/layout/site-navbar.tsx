@@ -3,6 +3,7 @@ import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { MobileNavigation } from "@/components/layout/mobile-navigation"
+import { SectionAnchor } from "@/components/layout/section-anchor"
 
 const links = [
   { href: "#home", label: "Home" },
@@ -16,7 +17,7 @@ export function SiteNavbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-border/70 bg-white/90 backdrop-blur-xl">
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link
+        <SectionAnchor
           aria-label="Community Hub home"
           className="shrink-0"
           href="#home"
@@ -29,14 +30,14 @@ export function SiteNavbar() {
             src="/community-hub-logo.png"
             width={210}
           />
-        </Link>
+        </SectionAnchor>
 
         <nav
           aria-label="Main navigation"
           className="hidden items-center gap-1 lg:flex lg:gap-2"
         >
           {links.map((link, index) => (
-            <Link
+            <SectionAnchor
               aria-current={index === 0 ? "page" : undefined}
               className={`rounded-full px-3 py-2 text-sm font-medium transition-colors hover:bg-secondary hover:text-primary lg:px-4 ${
                 index === 0 ? "text-primary" : "text-muted-foreground"
@@ -45,15 +46,15 @@ export function SiteNavbar() {
               key={link.href}
             >
               {link.label}
-            </Link>
+            </SectionAnchor>
           ))}
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <Button asChild size="default" variant="outline">
+          <Button asChild className="rounded-none" size="default" variant="outline">
             <Link href="/login">Log In</Link>
           </Button>
-          <Button asChild size="default">
+          <Button asChild className="rounded-none" size="default">
             <Link href="/register">
               Sign Up
               <ArrowRight aria-hidden="true" />

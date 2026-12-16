@@ -13,6 +13,7 @@ from app.main import (
     approve_purchase_order,
     create_purchase_order,
     get_order_amount,
+    public_stats,
     require_admin_review_token,
     referral_network,
     referral_summary,
@@ -146,6 +147,85 @@ class ReferralCommissionTests(unittest.TestCase):
 
         self.assertEqual(amount, Decimal("600.00"))
         self.assertEqual(items[0]["unit_price"], "300.00")
+
+    def test_public_stats_count_registered_users_from_database(self) -> None:
+        empty_stats = public_stats(self.db)
+        self.assertEqual(empty_stats.total_users, 0)
+        self.assertEqual(empty_stats.active_users, 0)
+        self.assertEqual(empty_stats.total_chp_members, 0)
+
+        now = datetime.now(timezone.utc)
+        self.db.add_all(
+            [
+                User(
+                    full_name="Member 0",
+                    phone="+8801700000020",
+                    own_referral_code="CH30",
+                    password_hash="test-hash",
+                    selected_products=[],
+                    member_type="user",
+                ),
+                User(
+                    full_name="Member 1",
+                    phone="+8801700000021",
+                    own_referral_code="CH31",
+                    password_hash="test-hash",
+                    selected_products=[],
+                    member_type="user",
+                ),
+                User(
+                    full_name="CHP Member",
+                    phone="+8801700000022",
+                    own_referral_code="CH32",
+                    password_hash="test-hash",
+                    selected_products=[],
+                    member_type="chp",
+                ),
+            ]
+        )
+        self.db.flush()
+        users = self.db.scalars(select(User).order_by(User.id)).all()
+        self.db.add_all(
+            [
+                PurchaseOrder(
+                    user_id=users[0].id,
+                    order_type="activation",
+                    items=[],
+                    total_amount=Decimal("350.00"),
+                    status="approved",
+                    payment_method="bkash",
+                    transaction_id="TXN-PUBLIC-STATS-ACTIVE",
+                    reviewed_at=now - timedelta(days=10),
+                ),
+                PurchaseOrder(
+                    user_id=users[1].id,
+                    order_type="activation",
+                    items=[],
+                    total_amount=Decimal("350.00"),
+                    status="approved",
+                    payment_method="bkash",
+                    transaction_id="TXN-PUBLIC-STATS-EXPIRED",
+                    reviewed_at=now - timedelta(days=31),
+                ),
+                PurchaseOrder(
+                    user_id=users[2].id,
+                    order_type="activation",
+                    items=[],
+                    total_amount=Decimal("350.00"),
+                    status="pending_review",
+                    payment_method="bkash",
+                    transaction_id="TXN-PUBLIC-STATS-PENDING",
+                    reviewed_at=now,
+                ),
+            ]
+        )
+        self.db.commit()
+
+        stats = public_stats(self.db)
+
+        self.assertEqual(stats.total_users, 3)
+        self.assertEqual(stats.active_users, 1)
+        self.assertEqual(stats.total_chp_members, 1)
 
     def test_referral_network_returns_nested_member_ids_and_direct_counts(self) -> None:
         root = User(

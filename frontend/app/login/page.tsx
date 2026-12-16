@@ -72,7 +72,7 @@ export default function LoginPage() {
             </LoginForm>
 
             <div className="flex items-start gap-3 border-t border-border/70 pt-5">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#e9f6eb] text-primary">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#FFF1E8] text-primary">
                 <ShieldCheck aria-hidden="true" className="size-5" />
               </span>
               <p className="text-xs leading-5 text-muted-foreground">

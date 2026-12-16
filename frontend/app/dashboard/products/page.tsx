@@ -17,7 +17,7 @@ export default function DashboardProductsPage() {
   return (
     <section aria-labelledby="products-title">
       <div className="mb-6">
-        <p className="text-sm font-semibold text-[#43824e]">Your membership</p>
+        <p className="text-sm font-semibold text-[#EA6925]">Your membership</p>
         <h1
           className="mt-2 font-heading text-3xl font-bold tracking-tight text-[#26392b] sm:text-4xl"
           id="products-title"
@@ -57,7 +57,7 @@ export default function DashboardProductsPage() {
                   className="flex min-w-0 items-center gap-4 rounded-2xl border border-[#edf0ec] p-4"
                   key={`${product}-${index}`}
                 >
-                  <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#f5f8f3] text-[#43824e]">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#f5f8f3] text-[#EA6925]">
                     <Package aria-hidden="true" className="size-5" />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -68,7 +68,7 @@ export default function DashboardProductsPage() {
                       Selected for your membership
                     </span>
                   </span>
-                  <span className="rounded-full bg-[#eaf6ed] px-2.5 py-1 text-[11px] font-semibold text-[#278344]">
+                  <span className="rounded-full bg-[#FFF1E8] px-2.5 py-1 text-[11px] font-semibold text-[#EA6925]">
                     Selected
                   </span>
                 </li>
@@ -76,7 +76,7 @@ export default function DashboardProductsPage() {
             </ul>
           ) : (
             <div className="py-8 text-center">
-              <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-[#f5f8f3] text-[#43824e]">
+              <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-[#f5f8f3] text-[#EA6925]">
                 <ShoppingBag aria-hidden="true" className="size-5" />
               </span>
               <p className="mt-4 font-semibold text-[#35433a]">
@@ -86,7 +86,7 @@ export default function DashboardProductsPage() {
                 Visit the shop to explore what Community Hub offers.
               </p>
               <Link
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#278344] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1f6935]"
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#EA6925] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#C65315]"
                 href="/#shop"
               >
                 Explore the shop

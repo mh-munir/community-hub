@@ -170,7 +170,7 @@ export function OurShopSection() {
                 <CardTitle className="font-heading text-base font-bold text-[#26372a] sm:text-lg">
                   {name}
                 </CardTitle>
-                <p className="font-heading text-xl font-bold text-green-700">
+                <p className="font-heading text-xl font-bold text-orange-700">
                   ৳ {price}
                 </p>
               </CardContent>

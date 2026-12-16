@@ -74,7 +74,7 @@ export default function DashboardReferralsPage() {
   return (
     <section aria-labelledby="referrals-title">
       <div className="mb-6">
-        <p className="text-sm font-semibold text-[#43824e]">Build your network</p>
+        <p className="text-sm font-semibold text-[#EA6925]">Build your network</p>
         <h1
           className="mt-2 font-heading text-3xl font-bold tracking-tight text-[#26392b] sm:text-4xl"
           id="referrals-title"
@@ -97,7 +97,7 @@ export default function DashboardReferralsPage() {
         </p>
       )}
       {notice && (
-        <p aria-live="polite" className="mb-5 text-sm font-medium text-[#43824e]">
+        <p aria-live="polite" className="mb-5 text-sm font-medium text-[#EA6925]">
           {notice}
         </p>
       )}
@@ -106,7 +106,7 @@ export default function DashboardReferralsPage() {
         <Card className="rounded-2xl border-0 bg-white py-0 shadow-sm ring-1 ring-[#e9eee8]">
           <CardHeader className="px-5 pt-5 sm:px-6">
             <CardTitle className="flex items-center gap-2 text-lg font-bold text-[#2c3b30]">
-              <Link2 aria-hidden="true" className="size-5 text-[#43824e]" />
+              <Link2 aria-hidden="true" className="size-5 text-[#EA6925]" />
               Your referral link
             </CardTitle>
             <CardDescription>
@@ -117,7 +117,7 @@ export default function DashboardReferralsPage() {
             <div className="flex flex-col gap-2 sm:flex-row">
               <input
                 aria-label="Your referral link"
-                className="min-w-0 flex-1 rounded-lg border border-[#dfe7df] bg-[#f8faf7] px-3 py-2.5 text-sm text-[#405045] outline-none focus:border-[#43824e] focus:ring-2 focus:ring-[#43824e]/15"
+                className="min-w-0 flex-1 rounded-lg border border-primary bg-[#f8faf7] px-3 py-2.5 text-sm text-[#405045] outline-none focus:border-[#EA6925] focus:ring-2 focus:ring-[#EA6925]/15"
                 readOnly
                 value={referralLink}
               />
@@ -143,13 +143,13 @@ export default function DashboardReferralsPage() {
 
         <Card className="rounded-2xl border-0 bg-white py-0 shadow-sm ring-1 ring-[#e9eee8]">
           <CardContent className="flex h-full flex-col justify-center p-5 sm:p-6">
-            <span className="grid size-11 place-items-center rounded-xl bg-[#eaf6ed] text-[#278344]">
+            <span className="grid size-11 place-items-center rounded-xl bg-[#FFF1E8] text-[#EA6925]">
               <Wallet aria-hidden="true" className="size-5" />
             </span>
             <p className="mt-4 text-sm font-medium text-[#758078]">
               Total referral earnings
             </p>
-            <p className="mt-1 font-heading text-3xl font-bold text-[#278344]">
+            <p className="mt-1 font-heading text-3xl font-bold text-[#EA6925]">
               {isLoading ? "Loading..." : formatTaka(summary?.total_earnings ?? "0")}
             </p>
             <p className="mt-2 text-xs text-[#849087]">
@@ -162,7 +162,7 @@ export default function DashboardReferralsPage() {
       <Card className="mt-5 rounded-2xl border-0 bg-white py-0 shadow-sm ring-1 ring-[#e9eee8]">
         <CardHeader className="px-5 pt-5 sm:px-6">
           <CardTitle className="flex items-center gap-2 text-lg font-bold text-[#2c3b30]">
-            <Network aria-hidden="true" className="size-5 text-[#43824e]" />
+            <Network aria-hidden="true" className="size-5 text-[#EA6925]" />
             Generation overview
           </CardTitle>
           <CardDescription>
@@ -190,7 +190,7 @@ export default function DashboardReferralsPage() {
                   <td className="py-3 pr-4 text-[#667269]">
                     {generation.member_count}
                   </td>
-                  <td className="py-3 font-semibold tabular-nums text-[#278344]">
+                  <td className="py-3 font-semibold tabular-nums text-[#EA6925]">
                     {formatTaka(generation.earnings)}
                   </td>
                 </tr>

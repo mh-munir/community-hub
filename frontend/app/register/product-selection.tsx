@@ -33,7 +33,7 @@ export function ProductSelection() {
         </div>
         <div>
           <p className="text-xs text-muted-foreground">Your discount</p>
-          <p className="mt-1 font-semibold text-emerald-700">৳ {discount}</p>
+          <p className="mt-1 font-semibold text-orange-700">৳ {discount}</p>
         </div>
         <div className="sm:text-right">
           <p className="text-xs font-medium text-primary">Activation offer</p>

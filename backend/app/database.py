@@ -67,6 +67,32 @@ def ensure_wallet_balance_column(target_engine: Engine) -> None:
         )
 
 
+def ensure_user_member_type_column(target_engine: Engine) -> None:
+    columns = {
+        column["name"] for column in inspect(target_engine).get_columns("users")
+    }
+    if "member_type" not in columns:
+        if_not_exists = (
+            " IF NOT EXISTS" if target_engine.dialect.name == "postgresql" else ""
+        )
+        with target_engine.begin() as connection:
+            connection.execute(
+                text(
+                    "ALTER TABLE users ADD COLUMN"
+                    f"{if_not_exists} member_type VARCHAR(16)"
+                    " NOT NULL DEFAULT 'user'"
+                )
+            )
+
+    with target_engine.begin() as connection:
+        connection.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS "
+                "ix_users_member_type ON users (member_type)"
+            )
+        )
+
+
 def ensure_referral_columns(target_engine: Engine) -> None:
     columns = {
         column["name"] for column in inspect(target_engine).get_columns("users")

@@ -51,7 +51,7 @@ export default function ShareAndEarnPage() {
   return (
     <section aria-labelledby="share-and-earn-title">
       <div className="mb-6">
-        <p className="text-sm font-semibold text-[#43824e]">Community Hub</p>
+        <p className="text-sm font-semibold text-[#EA6925]">Community Hub</p>
         <h1
           className="mt-2 font-heading text-3xl font-bold tracking-tight text-[#26392b] sm:text-4xl"
           id="share-and-earn-title"
@@ -75,7 +75,7 @@ export default function ShareAndEarnPage() {
           <span
             className={`grid size-11 place-items-center rounded-xl ${
               isEnabled
-                ? "bg-[#eaf6ed] text-[#278344]"
+                ? "bg-[#FFF1E8] text-[#EA6925]"
                 : "bg-[#f1f3f0] text-[#7b857d]"
             }`}
           >
@@ -123,7 +123,7 @@ export default function ShareAndEarnPage() {
               >
                 <div
                   className={`h-full rounded-full ${
-                    isEnabled ? "bg-[#278344]" : "bg-[#8aa88c]"
+                    isEnabled ? "bg-[#EA6925]" : "bg-[#8aa88c]"
                   }`}
                   style={{
                     width: `${Math.min(
@@ -142,7 +142,7 @@ export default function ShareAndEarnPage() {
             </p>
           )}
           <Link
-            className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#278344] hover:text-[#1f6935]"
+            className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#EA6925] hover:text-[#C65315]"
             href="/dashboard"
           >
             <ArrowLeft aria-hidden="true" className="size-4" />
