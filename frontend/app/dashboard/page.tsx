@@ -22,6 +22,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import {
   hasShareAndEarnEligibility,
   getMyPurchaseOrders,
@@ -270,13 +272,14 @@ export default function DashboardPage() {
           role="alert"
         >
           <p>Some overview information could not be loaded: {errorMessage}</p>
-          <button
+          <Button
             className="w-fit rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-sm font-semibold text-amber-900 hover:bg-amber-100"
             onClick={retryOverview}
             type="button"
+            variant="outline"
           >
             Retry
-          </button>
+          </Button>
         </div>
       )}
 
@@ -572,22 +575,23 @@ export default function DashboardPage() {
           <CardContent className="p-5 sm:p-6">
             <p className="text-xs font-medium text-[#849087]">Share this link</p>
             <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-              <input
+              <Input
                 aria-label="Your referral link"
                 className="min-w-0 flex-1 rounded-lg border border-primary bg-[#f8faf7] px-3 py-2.5 text-sm text-[#405045] outline-none focus:border-[#EA6925] focus:ring-2 focus:ring-[#EA6925]/15"
                 readOnly
                 value={referralLink}
               />
-              <button
+              <Button
                 aria-label="Copy referral link"
                 className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#dfe7df] px-3 py-2.5 text-sm font-semibold text-[#EA6925] transition-colors hover:bg-[#f5f8f3] disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={!referralLink}
                 onClick={copyReferralLink}
                 type="button"
+                variant="outline"
               >
                 <Copy aria-hidden="true" className="size-4" />
                 Copy
-              </button>
+              </Button>
             </div>
             {copyNotice && (
               <p aria-live="polite" className="mt-2 text-xs text-[#EA6925]">

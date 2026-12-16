@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowLeft, ShieldCheck, Ticket, UserRound } from "lucide-react"
 import { BangladeshPhoneInput } from "@/components/auth/bangladesh-phone-input"
+import { Checkbox } from "@/components/ui/checkbox"
 import { PasswordField } from "@/components/auth/password-field"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -107,22 +108,13 @@ export default function RegisterPage() {
 
               <ProductSelection />
 
-              <label
-                className="flex cursor-pointer items-start gap-3 text-sm text-foreground"
-                htmlFor="privacyPolicy"
-              >
-                <input
-                  className="mt-0.5 size-4 shrink-0 accent-primary"
-                  id="privacyPolicy"
-                  name="privacyPolicy"
-                  required
-                  type="checkbox"
-                />
-                <span>
+              <div className="flex items-start gap-3 text-sm text-foreground">
+                <Checkbox id="privacyPolicy" name="privacyPolicy" required />
+                <label className="leading-5" htmlFor="privacyPolicy">
                   I have read and agree to the Privacy Policy and consent to
                   the processing of my personal information.
-                </span>
-              </label>
+                </label>
+              </div>
 
               <RegisterSubmitButton />
             </RegisterForm>

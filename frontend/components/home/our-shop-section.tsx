@@ -154,7 +154,7 @@ export function OurShopSection() {
         >
           {shopProducts.map(({ name, image, price }) => (
             <Card
-              className="w-[min(82vw,300px)] shrink-0 snap-start overflow-hidden border-border/70 bg-white py-0 shadow-sm sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3.75rem)/4)]"
+              className="w-[min(82vw,300px)] shrink-0 snap-start overflow-hidden rounded-none border-border/70 bg-white py-0 shadow-sm [&>img:first-child]:rounded-none sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3.75rem)/4)]"
               data-shop-slide="true"
               key={name}
             >

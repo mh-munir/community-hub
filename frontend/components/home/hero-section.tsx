@@ -11,7 +11,6 @@ import {
   UsersRound,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import { getPublicStats, type PublicStats } from "@/lib/commerce-api"
 
 export function HeroSection() {
@@ -151,6 +150,19 @@ export function HeroSection() {
               <span aria-hidden="true" className="size-2.5 rounded-full bg-emerald-500" />
             </span>
           </div>
+          <div className="relative mx-auto mb-4 aspect-7/5 w-full max-w-[460px] md:hidden">
+            <div className="relative size-full motion-safe:animate-[community-hero-float_7s_ease-in-out_infinite]">
+              <Image
+                alt="A diverse group sharing ideas and growing as a supportive community"
+                className="object-contain drop-shadow-[0_22px_26px_rgba(41,32,28,0.16)]"
+                fill
+                loading="eager"
+                unoptimized
+                sizes="(min-width: 640px) 460px, calc(100vw - 2rem)"
+                src="/A Supportive Community Sticker Badge.png"
+              />
+            </div>
+          </div>
           <h1 className="font-heading text-[40px] font-extrabold leading-[1.08] tracking-tight text-[#1f2c4a] sm:text-5xl md:text-4xl lg:text-5xl xl:text-6xl 2xl:text-[64px]">
             <span className="block">Let&apos;s do it,</span>
             <span className="relative block w-fit pb-2 text-transparent bg-linear-to-r from-[#ffad24] via-[#ff751a] to-[#f04416] bg-clip-text">
@@ -167,7 +179,7 @@ export function HeroSection() {
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <Button
               asChild
-              className="h-12 rounded-none bg-linear-to-r from-[#ffad24] via-[#ff7b18] to-[#f04416] px-6 font-bold text-white shadow-[0_12px_24px_-12px_rgba(240,68,22,0.65)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-12px_rgba(240,68,22,0.7)]"
+              className="h-12 rounded-none bg-linear-to-r from-[#ffad24] via-[#ff7b18] to-[#f04416] px-6 font-bold text-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-12px_rgba(240,68,22,0.7)]"
               size="default"
             >
               <Link href="#activation-plan">
@@ -189,48 +201,65 @@ export function HeroSection() {
             </Button>
           </div>
           <div aria-live="polite" className="mt-8 w-full max-w-xl">
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+            <div className="relative grid grid-cols-3">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-2 left-[28%] w-px bg-[#f0dfd3]"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-2 left-[62%] w-px bg-[#f0dfd3]"
+              />
               {[
                 {
                   label: "Total Users",
                   value: stats?.total_users,
                   icon: UsersRound,
-                  iconClass: "bg-[#FFF0DF] text-primary",
+                  iconClass: "text-[#f97316]",
+                  markerClass: "bg-[#f59e0b]",
                 },
                 {
                   label: "Active Users",
                   value: stats?.active_users,
                   icon: Activity,
-                  iconClass: "bg-[#E8F8EA] text-[#16A34A]",
+                  iconClass: "text-[#16a34a]",
+                  markerClass: "bg-[#34d399]",
                 },
                 {
                   label: "CHP",
                   value: stats?.total_chp_members,
                   icon: Heart,
-                  iconClass: "bg-[#F3E9FF] text-[#8B45D6]",
+                  iconClass: "text-[#8b45d6]",
+                  markerClass: "bg-[#fb7185]",
                 },
-              ].map(({ label, value, icon: Icon, iconClass }) => (
-                <Card
-                  className="min-w-0 rounded-[26px] border border-[#ffd9c2] bg-white/95 px-3 py-4 shadow-[0_14px_30px_-20px_rgba(234,105,37,0.58)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_34px_-18px_rgba(234,105,37,0.55)] sm:px-4 sm:py-5"
+              ].map(({ label, value, icon: Icon, iconClass, markerClass }, index) => (
+                <div
+                  className={`flex min-w-0 flex-col items-start py-2 text-left ${
+                    index === 0 ? "pr-2 sm:pr-4" : "pl-2 pr-2 sm:pl-4 sm:pr-4"
+                  }`}
                   key={label}
                 >
-                  <span className={`grid size-10 place-items-center rounded-full sm:size-11 ${iconClass}`}>
-                    <Icon aria-hidden="true" className="size-6" strokeWidth={1.8} />
+                  <span className={`grid size-12 place-items-center rounded-full border border-current/25 bg-transparent sm:size-14 ${iconClass}`}>
+                    <Icon aria-hidden="true" className="size-6 sm:size-7" strokeWidth={1.8} />
                   </span>
-                  <span className="mt-2 block truncate font-heading text-xl font-extrabold text-[#1f2c4a] sm:text-2xl">
+                  <span className="mt-1 block max-w-full truncate font-heading text-4xl font-extrabold leading-none tracking-tight text-[#1f2c4a] sm:text-5xl">
                     {typeof value === "number"
                       ? value.toLocaleString("en-BD")
                       : "—"}
                   </span>
-                  <span className="mt-0.5 block truncate text-[10px] font-semibold text-[#586681] sm:text-xs">
-                    {label}
+                  <span className="mt-1 inline-flex max-w-full items-center gap-1 text-[10px] font-semibold leading-none text-[#586681] sm:text-xs">
+                    <span
+                      aria-hidden="true"
+                      className={`size-2 shrink-0 rounded-full ${markerClass}`}
+                    />
+                    <span className="truncate">{label}</span>
                   </span>
-                </Card>
+                </div>
               ))}
             </div>
           </div>
         </div>
-        <div className="relative order-2 mx-auto w-full max-w-[720px] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-8 motion-safe:duration-1000 md:mx-0 md:max-w-none">
+        <div className="relative order-2 mx-auto hidden w-full max-w-[720px] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-8 motion-safe:duration-1000 md:block md:mx-0 md:max-w-none">
           <div className="hero-image-enlarged relative md:-ml-[5%] md:w-[105%] xl:-ml-[10%] xl:w-[110%] 2xl:-ml-[20%] 2xl:w-[120%]">
             <div className="relative aspect-7/5 w-full motion-safe:animate-[community-hero-float_7s_ease-in-out_infinite]">
               <Image

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { Check, Copy, Link2, Network, Wallet } from "lucide-react"
 import { useDashboardContext } from "@/components/dashboard/dashboard-shell"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import {
   Card,
   CardContent,
@@ -11,6 +12,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { getReferralSummary, type ReferralSummary } from "@/lib/commerce-api"
 
 function formatTaka(amount: string) {
@@ -115,7 +124,7 @@ export default function DashboardReferralsPage() {
           </CardHeader>
           <CardContent className="space-y-3 px-5 pb-5 sm:px-6">
             <div className="flex flex-col gap-2 sm:flex-row">
-              <input
+              <Input
                 aria-label="Your referral link"
                 className="min-w-0 flex-1 rounded-lg border border-primary bg-[#f8faf7] px-3 py-2.5 text-sm text-[#405045] outline-none focus:border-[#EA6925] focus:ring-2 focus:ring-[#EA6925]/15"
                 readOnly
@@ -169,41 +178,41 @@ export default function DashboardReferralsPage() {
             Rewards are fixed amounts per approved order, not percentages.
           </CardDescription>
         </CardHeader>
-        <CardContent className="overflow-x-auto px-5 pb-5 sm:px-6">
-          <table className="w-full min-w-[520px] text-left text-sm">
-            <thead>
-              <tr className="border-b border-[#edf0ec] text-xs uppercase tracking-wide text-[#849087]">
-                <th className="py-3 pr-4 font-semibold">Generation</th>
-                <th className="py-3 pr-4 font-semibold">Members</th>
-                <th className="py-3 font-semibold">Your approved earnings</th>
-              </tr>
-            </thead>
-            <tbody>
+        <CardContent className="px-5 pb-5 sm:px-6">
+          <Table className="min-w-[520px] text-left text-sm">
+            <TableHeader>
+              <TableRow className="border-b border-[#edf0ec] text-xs uppercase tracking-wide text-[#849087] hover:bg-transparent">
+                <TableHead className="py-3 pr-4 font-semibold">Generation</TableHead>
+                <TableHead className="py-3 pr-4 font-semibold">Members</TableHead>
+                <TableHead className="py-3 font-semibold">Your approved earnings</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {summary?.generations.map((generation) => (
-                <tr
+                <TableRow
                   className="border-b border-[#f0f3ef] last:border-0"
                   key={generation.generation}
                 >
-                  <td className="py-3 pr-4 font-semibold text-[#35433a]">
+                  <TableCell className="py-3 pr-4 font-semibold text-[#35433a]">
                     Generation {generation.generation}
-                  </td>
-                  <td className="py-3 pr-4 text-[#667269]">
+                  </TableCell>
+                  <TableCell className="py-3 pr-4 text-[#667269]">
                     {generation.member_count}
-                  </td>
-                  <td className="py-3 font-semibold tabular-nums text-[#EA6925]">
+                  </TableCell>
+                  <TableCell className="py-3 font-semibold tabular-nums text-[#EA6925]">
                     {formatTaka(generation.earnings)}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
               {isLoading && (
-                <tr>
-                  <td className="py-4 text-[#849087]" colSpan={3}>
+                <TableRow>
+                  <TableCell className="py-4 text-[#849087]" colSpan={3}>
                     Loading generation data...
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
 

@@ -68,7 +68,6 @@
       input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
       select,
       textarea,
-      button,
       [data-slot="button"]
     ) {
     border-radius: 0;

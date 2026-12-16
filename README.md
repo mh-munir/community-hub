@@ -56,6 +56,10 @@ npm run dev
 
 Open <http://localhost:3000> to view the Community Hub homepage.
 
+The frontend's reusable UI components are maintained in
+`frontend/components/ui` using shadcn/ui patterns, Radix primitives, and
+Tailwind CSS. Brand tokens and global styles are in `frontend/app/globals.css`.
+
 ## User accounts
 
 The registration form creates a PostgreSQL user record and signs the user in.

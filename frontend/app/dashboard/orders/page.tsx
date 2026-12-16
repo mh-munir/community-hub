@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react"
 import { CircleDollarSign, Clock3, PackageCheck, ShoppingBag } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Card,
   CardContent,
@@ -11,6 +12,8 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Select } from "@/components/ui/select"
 import {
   createPurchaseOrder,
   getMyPurchaseOrders,
@@ -192,44 +195,69 @@ export default function DashboardOrdersPage() {
               </p>
             ) : (
               <form className="space-y-5" onSubmit={handleSubmit}>
-                <fieldset className="grid gap-3 sm:grid-cols-2">
+                <fieldset className="space-y-2">
                   <legend className="mb-2 text-sm font-semibold text-[#526056]">
                     Purchase type
                   </legend>
-                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#e3eae2] p-3.5">
-                    <input
-                      checked={orderType === "activation"}
-                      className="mt-1 accent-[#EA6925]"
-                      name="orderType"
-                      onChange={() => setOrderType("activation")}
-                      type="radio"
-                    />
-                    <span>
-                      <span className="block text-sm font-semibold text-[#35433a]">
-                        Activation Plan
-                      </span>
-                      <span className="mt-1 block text-xs text-[#758078]">
-                        {formatTaka(config?.activation_price ?? "350")}
-                      </span>
-                    </span>
-                  </label>
-                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#e3eae2] p-3.5">
-                    <input
-                      checked={orderType === "shop"}
-                      className="mt-1 accent-[#EA6925]"
-                      name="orderType"
-                      onChange={() => setOrderType("shop")}
-                      type="radio"
-                    />
-                    <span>
-                      <span className="block text-sm font-semibold text-[#35433a]">
-                        Shop products
-                      </span>
-                      <span className="mt-1 block text-xs text-[#758078]">
-                        Choose products below
-                      </span>
-                    </span>
-                  </label>
+                  <RadioGroup
+                    aria-label="Purchase type"
+                    className="sm:grid-cols-2"
+                    onValueChange={(value) => {
+                      if (value === "activation" || value === "shop") {
+                        setOrderType(value)
+                      }
+                    }}
+                    value={orderType}
+                  >
+                    <div
+                      className={`flex items-start gap-3 rounded-xl border p-3.5 ${
+                        orderType === "activation"
+                          ? "border-primary bg-primary/5"
+                          : "border-[#e3eae2]"
+                      }`}
+                    >
+                      <RadioGroupItem
+                        aria-label="Activation Plan"
+                        id="order-type-activation"
+                        value="activation"
+                      />
+                      <label
+                        className="flex-1 cursor-pointer"
+                        htmlFor="order-type-activation"
+                      >
+                        <span className="block text-sm font-semibold text-[#35433a]">
+                          Activation Plan
+                        </span>
+                        <span className="mt-1 block text-xs text-[#758078]">
+                          {formatTaka(config?.activation_price ?? "350")}
+                        </span>
+                      </label>
+                    </div>
+                    <div
+                      className={`flex items-start gap-3 rounded-xl border p-3.5 ${
+                        orderType === "shop"
+                          ? "border-primary bg-primary/5"
+                          : "border-[#e3eae2]"
+                      }`}
+                    >
+                      <RadioGroupItem
+                        aria-label="Shop products"
+                        id="order-type-shop"
+                        value="shop"
+                      />
+                      <label
+                        className="flex-1 cursor-pointer"
+                        htmlFor="order-type-shop"
+                      >
+                        <span className="block text-sm font-semibold text-[#35433a]">
+                          Shop products
+                        </span>
+                        <span className="mt-1 block text-xs text-[#758078]">
+                          Choose products below
+                        </span>
+                      </label>
+                    </div>
+                  </RadioGroup>
                 </fieldset>
 
                 {orderType === "shop" && (
@@ -239,22 +267,22 @@ export default function DashboardOrdersPage() {
                     </legend>
                     {Object.entries(config?.shop_products ?? {}).map(
                       ([name, price]) => (
-                        <label
+                        <div
                           className="flex items-center gap-3 rounded-lg border border-[#edf0ec] px-3 py-2.5"
                           key={name}
                         >
-                          <input
+                          <Checkbox
                             checked={(quantities[name] ?? 0) > 0}
-                            className="size-4 accent-[#EA6925]"
-                            onChange={(event) =>
+                            aria-label={`Select ${name}`}
+                            onCheckedChange={(checked) =>
                               setQuantities((current) => ({
                                 ...current,
-                                [name]: event.target.checked
+                                [name]: checked === true
                                   ? Math.max(current[name] ?? 0, 1)
                                   : 0,
                               }))
                             }
-                            type="checkbox"
+                            value={name}
                           />
                           <span className="min-w-0 flex-1">
                             <span className="block text-sm font-medium text-[#35433a]">
@@ -282,7 +310,7 @@ export default function DashboardOrdersPage() {
                             type="number"
                             value={quantities[name] || ""}
                           />
-                        </label>
+                        </div>
                       ),
                     )}
                   </fieldset>
@@ -304,20 +332,25 @@ export default function DashboardOrdersPage() {
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="space-y-2 text-sm font-medium text-[#526056]">
+                  <label className="field space-y-2 text-sm font-medium text-[#526056]">
                     Payment method
-                    <select
-                      className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-                      onChange={(event) =>
-                        setPaymentMethod(event.target.value as "bkash" | "nagad")
-                      }
+                    <Select
+                      aria-label="Payment method"
+                      onChange={(event) => {
+                        if (
+                          event.target.value === "bkash" ||
+                          event.target.value === "nagad"
+                        ) {
+                          setPaymentMethod(event.target.value)
+                        }
+                      }}
                       value={paymentMethod}
                     >
                       <option value="bkash">bKash</option>
                       <option value="nagad">Nagad</option>
-                    </select>
+                    </Select>
                   </label>
-                  <label className="space-y-2 text-sm font-medium text-[#526056]">
+                  <label className="field space-y-2 text-sm font-medium text-[#526056]">
                     Transaction ID
                     <Input
                       autoComplete="off"

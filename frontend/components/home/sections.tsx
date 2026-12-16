@@ -99,7 +99,7 @@ export function BenefitsSection() {
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {benefits.map(({ icon: Icon, title, description }) => (
             <Card
-              className="group border-border/70 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-primary/25 hover:shadow-lg motion-reduce:transform-none motion-reduce:transition-none"
+              className="group rounded-none border-border/70 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-primary/25 hover:shadow-lg motion-reduce:transform-none motion-reduce:transition-none"
               key={title}
             >
               <CardHeader className="gap-4">
@@ -304,7 +304,7 @@ export function ActivationPlanSection() {
             ))}
           </ul>
 
-          <Card className="mt-4 overflow-hidden border-orange-100 bg-linear-to-br from-orange-100 via-orange-50 to-white py-0 shadow-sm">
+          <Card className="mt-4 overflow-hidden rounded-none border-orange-100 bg-linear-to-br from-orange-100 via-orange-50 to-white py-0 shadow-sm">
             <CardContent className="flex items-center justify-between gap-4 p-4 sm:p-5">
               <div>
                 <p className="text-sm font-semibold text-[#344054]">
@@ -320,7 +320,7 @@ export function ActivationPlanSection() {
             </CardContent>
           </Card>
 
-          <div className="mt-4 flex gap-3 rounded-2xl border border-orange-100 bg-white/80 p-4">
+          <div className="mt-4 flex gap-3 rounded-none border border-orange-100 bg-white/80 p-4">
             <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-orange-700" />
             <p className="text-xs leading-5 text-[#344054]">
               Demo images and prices are for preview only. Activation is not
@@ -332,11 +332,11 @@ export function ActivationPlanSection() {
         <ul className="space-y-3" aria-label="Activation plan demo products">
           {registrationProducts.map(({ image, price }, index) => (
             <li key={image}>
-              <Card className="border border-orange-100/80 bg-white/95 py-0">
+              <Card className="rounded-none border border-orange-100/80 bg-white/95 py-0">
                 <CardContent className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-3 sm:flex sm:gap-4 sm:p-5">
                   <Image
                     alt={`Demo product ${index + 1}`}
-                    className="size-20 shrink-0 rounded-2xl object-cover sm:size-24"
+                    className="size-20 shrink-0 rounded-none object-cover sm:size-24"
                     height={96}
                     sizes="96px"
                     src={image}

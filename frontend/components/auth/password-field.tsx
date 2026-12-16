@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { Eye, EyeOff, KeyRound } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
 type PasswordFieldProps = {
@@ -40,19 +41,21 @@ export function PasswordField({
         required
         type={isVisible ? "text" : "password"}
       />
-      <button
+      <Button
         aria-label={isVisible ? "Hide password" : "Show password"}
         aria-pressed={isVisible}
         className="absolute top-1/2 right-3 grid size-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         onClick={() => setIsVisible((visible) => !visible)}
+        size="icon"
         type="button"
+        variant="ghost"
       >
         {isVisible ? (
           <EyeOff aria-hidden="true" className="size-4" />
         ) : (
           <Eye aria-hidden="true" className="size-4" />
         )}
-      </button>
+      </Button>
     </div>
   )
 }
