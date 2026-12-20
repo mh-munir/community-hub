@@ -4,16 +4,26 @@ import { ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { MobileNavigation } from "@/components/layout/mobile-navigation"
 import { SectionAnchor } from "@/components/layout/section-anchor"
+import {
+  resolveHomepageAsset,
+  type HomepageContent,
+} from "@/lib/site-content"
 
-const links = [
-  { href: "#home", label: "Home" },
-  { href: "#activation-plan", label: "Activation Plan" },
-  { href: "#how-it-works", label: "How It Works" },
-  { href: "#about", label: "About Us" },
-  { href: "#shop", label: "Our Shop" },
-]
+export function SiteNavbar({
+  brand,
+  navigation,
+}: {
+  brand: HomepageContent["brand"]
+  navigation: HomepageContent["navigation"]
+}) {
+  const links = [
+    { href: "#home", label: navigation.home },
+    { href: "#activation-plan", label: navigation.activation },
+    { href: "#how-it-works", label: navigation.how_it_works },
+    { href: "#about", label: navigation.about },
+    { href: "#shop", label: navigation.shop },
+  ]
 
-export function SiteNavbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-border/70 bg-white/90 backdrop-blur-xl">
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -23,12 +33,13 @@ export function SiteNavbar() {
           href="#home"
         >
           <Image
-            alt="Community Hub"
+            alt={brand.logo_alt}
             className="h-auto w-24 sm:w-36"
-            height={74}
+            height={887}
             priority
-            src="/community-hub-logo.png"
-            width={210}
+            src={resolveHomepageAsset(brand.logo_url)}
+            width={1774}
+            unoptimized
           />
         </SectionAnchor>
 
@@ -52,18 +63,18 @@ export function SiteNavbar() {
 
         <div className="hidden items-center gap-3 lg:flex">
           <Button asChild className="rounded-none" size="default" variant="outline">
-            <Link href="/login">Log In</Link>
+            <Link href="/login">{navigation.login}</Link>
           </Button>
           <Button asChild className="rounded-none" size="default">
             <Link href="/register">
-              Sign Up
+              {navigation.signup}
               <ArrowRight aria-hidden="true" />
             </Link>
           </Button>
         </div>
 
         <div className="lg:hidden">
-          <MobileNavigation />
+          <MobileNavigation brand={brand} navigation={navigation} />
         </div>
       </div>
     </header>

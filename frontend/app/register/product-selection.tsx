@@ -1,54 +1,58 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Image from "next/image"
 import { Checkbox } from "@/components/ui/checkbox"
-import { registrationProducts } from "@/components/home/shop-products"
+import { getPublicProducts, resolveHomepageAsset, type ManagedProduct } from "@/lib/site-content"
 
 export function ProductSelection() {
   const [selectedProducts, setSelectedProducts] = useState<string[]>([])
-  const selectedTotal = registrationProducts.reduce(
-    (total, product) =>
-      selectedProducts.includes(product.name) ? total + product.price : total,
-    0,
-  )
-  const discount = Math.max(selectedTotal - 350, 0)
+  const [products, setProducts] = useState<ManagedProduct[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+    getPublicProducts("activation")
+      .then((availableProducts) => {
+        if (!active) return
+        setProducts(availableProducts)
+      })
+      .catch((error: unknown) => {
+        if (!active) return
+        setErrorMessage(
+          error instanceof Error
+            ? error.message
+            : "Unable to load activation products.",
+        )
+      })
+      .finally(() => {
+        if (active) setIsLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   return (
-    <fieldset className="space-y-3">
-      <legend className="text-sm font-medium text-foreground">
-        Select any 2 products
-      </legend>
-      <p aria-live="polite" className="text-xs text-muted-foreground">
-        {selectedProducts.length} of 2 selected
-      </p>
-      <div
-        aria-live="polite"
-        className="grid gap-3 rounded-xl border border-primary/15 bg-primary/5 p-4 sm:grid-cols-3"
-      >
-        <div>
-          <p className="text-xs text-muted-foreground">Products total</p>
-          <p className="mt-1 font-semibold text-foreground">
-            ৳ {selectedTotal}
-          </p>
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground">Your discount</p>
-          <p className="mt-1 font-semibold text-orange-700">৳ {discount}</p>
-        </div>
-        <div className="sm:text-right">
-          <p className="text-xs font-medium text-primary">Activation offer</p>
-          <p className="mt-1 font-heading text-xl font-bold text-primary">
-            ৳ 350
-          </p>
-        </div>
-      </div>
+    <fieldset className="space-y-3" disabled={isLoading || errorMessage !== null}>
+      {isLoading && (
+        <p className="text-sm text-muted-foreground" role="status">
+          Loading activation products...
+        </p>
+      )}
+      {errorMessage && (
+        <p className="text-sm text-red-700" role="alert">
+          {errorMessage}
+        </p>
+      )}
       <div className="grid gap-2 sm:grid-cols-2">
-        {registrationProducts.map(({ name, image, price }, index) => {
+        {products.map((product) => {
+          const { name, image_url, effective_price, id } = product
           const isSelected = selectedProducts.includes(name)
 
           const isDisabled = !isSelected && selectedProducts.length === 2
-          const id = `product-${index}`
+          const inputId = `product-${id}`
 
           return (
             <label
@@ -57,13 +61,13 @@ export function ProductSelection() {
                   ? "cursor-not-allowed opacity-50"
                   : "cursor-pointer hover:border-primary/40"
               }`}
-              htmlFor={id}
-              key={name}
+              htmlFor={inputId}
+              key={id}
             >
               <Checkbox
                 checked={isSelected}
                 disabled={isDisabled}
-                id={id}
+                id={inputId}
                 name="products"
                 onCheckedChange={(checked) => {
                   setSelectedProducts((current) => {
@@ -83,14 +87,15 @@ export function ProductSelection() {
                   aria-hidden="true"
                   className="size-6 shrink-0 rounded object-cover"
                   height={24}
-                  src={image}
+                  src={resolveHomepageAsset(image_url)}
                   width={24}
+                  unoptimized
                 />
                 <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
                   {name}
                 </span>
                 <span className="shrink-0 text-xs font-semibold text-primary">
-                  ৳ {price}
+                  ৳ {effective_price}
                 </span>
               </span>
             </label>

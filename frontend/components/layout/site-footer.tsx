@@ -1,24 +1,36 @@
 import Image from "next/image"
 import { Separator } from "@/components/ui/separator"
 import { SectionAnchor } from "@/components/layout/section-anchor"
+import {
+  resolveHomepageAsset,
+  type HomepageContent,
+} from "@/lib/site-content"
 
-const quickLinks = [
-  { href: "#home", label: "Home" },
-  { href: "#activation-plan", label: "Activation Plan" },
-  { href: "#about", label: "About Us" },
-  { href: "#shop", label: "Our Shop" },
-]
+export function SiteFooter({
+  brand,
+  navigation,
+  content,
+}: {
+  brand: HomepageContent["brand"]
+  navigation: HomepageContent["navigation"]
+  content: HomepageContent["footer"]
+}) {
+  const quickLinks = [
+    { href: "#home", label: navigation.home },
+    { href: "#activation-plan", label: navigation.activation },
+    { href: "#about", label: navigation.about },
+    { href: "#shop", label: navigation.shop },
+  ]
 
-const programmeLinks = [
-  {
-    href: "#activation-plan",
-    label: "CHP",
-    description: "(Community Hub Partner)",
-  },
-  { href: "#about", label: "Co-Founder" },
-]
+  const programmeLinks = [
+    {
+      href: "#activation-plan",
+      label: content.programme_name,
+      description: content.programme_description,
+    },
+    { href: "#about", label: content.programme_secondary_name },
+  ]
 
-export function SiteFooter() {
   return (
     <footer className="bg-[linear-gradient(110deg,#fffdfa_0%,#fff8f1_45%,#ffefe2_100%)] text-[#202b25]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
@@ -26,23 +38,26 @@ export function SiteFooter() {
           <div>
             <SectionAnchor aria-label="Community Hub home" href="#home">
               <Image
-                alt="Community Hub"
+                alt={brand.logo_alt}
                 className="h-auto w-36 rounded-md"
-                height={74}
-                src="/community-hub-logo.png"
-                width={210}
+                height={887}
+                src={resolveHomepageAsset(brand.logo_url)}
+                width={1774}
+                unoptimized
               />
             </SectionAnchor>
             <p className="mt-4 max-w-xs text-sm leading-6 text-[#586681]">
-              Connect, care, and create a better future—together.
+              {content.description}
             </p>
             <p className="mt-5 text-xs text-[#7a8698]">
-              Social media links haven’t been configured yet.
+              {content.social_note}
             </p>
           </div>
 
           <div>
-            <h2 className="font-heading text-sm font-semibold">Quick Links</h2>
+            <h2 className="font-heading text-sm font-semibold">
+              {content.quick_links_heading}
+            </h2>
             <ul className="mt-4 space-y-3">
               {quickLinks.map((link) => (
                 <li key={link.href}>
@@ -58,7 +73,9 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h2 className="font-heading text-sm font-semibold">Our Programme</h2>
+            <h2 className="font-heading text-sm font-semibold">
+              {content.programme_heading}
+            </h2>
             <ul className="mt-4 space-y-3">
               {programmeLinks.map((link) => (
                 <li key={link.label}>
@@ -82,8 +99,8 @@ export function SiteFooter() {
 
         <Separator className="my-9 bg-[#e7d8cb]" />
         <div className="flex flex-col gap-2 text-xs text-[#7a8698] sm:flex-row sm:items-center sm:justify-between">
-          <span>© {new Date().getFullYear()} Community Hub. All rights reserved.</span>
-          <span>Good things start when we come together.</span>
+          <span>© {new Date().getFullYear()} {content.copyright_text}</span>
+          <span>{content.tagline}</span>
         </div>
       </div>
     </footer>

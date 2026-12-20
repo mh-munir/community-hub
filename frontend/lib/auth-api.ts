@@ -24,7 +24,7 @@ export class ApiError extends Error {
   }
 }
 
-function getApiBaseUrl() {
+export function getApiBaseUrl() {
   const configuredUrl = process.env.NEXT_PUBLIC_API_URL
   if (configuredUrl) return configuredUrl.replace(/\/+$/, "")
   if (process.env.NODE_ENV === "development") return "http://localhost:8000"
@@ -59,7 +59,7 @@ export async function apiRequest<T>(
   options: RequestInit = {},
 ): Promise<T> {
   const headers = new Headers(options.headers)
-  if (options.body && !headers.has("Content-Type")) {
+  if (typeof options.body === "string" && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json")
   }
 

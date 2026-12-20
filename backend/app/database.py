@@ -162,3 +162,47 @@ def ensure_purchase_order_review_note_column(target_engine: Engine) -> None:
                 f"{if_not_exists} review_note VARCHAR(300)"
             )
         )
+
+
+def ensure_catalog_product_cost_and_discount_columns(target_engine: Engine) -> None:
+    columns = {
+        column["name"]
+        for column in inspect(target_engine).get_columns("catalog_products")
+    }
+    missing_columns = {
+        "cost_price": "NUMERIC(12, 2)",
+        "discount_amount": "NUMERIC(12, 2)",
+    }
+    if_not_exists = (
+        " IF NOT EXISTS" if target_engine.dialect.name == "postgresql" else ""
+    )
+    with target_engine.begin() as connection:
+        for column_name, column_type in missing_columns.items():
+            if column_name not in columns:
+                connection.execute(
+                    text(
+                        f"ALTER TABLE catalog_products ADD COLUMN"
+                        f"{if_not_exists} {column_name} {column_type}"
+                        " NOT NULL DEFAULT 0.00"
+                    )
+                )
+
+
+def ensure_catalog_product_secondary_image_column(target_engine: Engine) -> None:
+    columns = {
+        column["name"]
+        for column in inspect(target_engine).get_columns("catalog_products")
+    }
+    if "image_url_2" in columns:
+        return
+
+    if_not_exists = (
+        " IF NOT EXISTS" if target_engine.dialect.name == "postgresql" else ""
+    )
+    with target_engine.begin() as connection:
+        connection.execute(
+            text(
+                "ALTER TABLE catalog_products ADD COLUMN"
+                f"{if_not_exists} image_url_2 VARCHAR(512)"
+            )
+        )

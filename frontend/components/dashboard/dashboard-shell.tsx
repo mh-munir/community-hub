@@ -187,10 +187,10 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             <Image
               alt="Community Hub"
               className="h-auto w-40"
-              height={100}
+              height={887}
               priority
-              src="/community-hub-sidebar-logo.png"
-              width={263}
+              src="/community-hub-logo.png"
+              width={1774}
             />
           </Link>
 
@@ -258,9 +258,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                   <Image
                     alt="Community Hub"
                     className="h-auto w-36"
-                    height={100}
-                    src="/community-hub-sidebar-logo.png"
-                    width={263}
+                    height={887}
+                    src="/community-hub-logo.png"
+                    width={1774}
                   />
                   <SheetTitle className="sr-only">Community Hub</SheetTitle>
                   <SheetDescription className="sr-only">
@@ -316,10 +316,10 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               <Image
                 alt="Community Hub"
                 className="h-auto w-28"
-                height={100}
+                height={887}
                 priority
-                src="/community-hub-sidebar-logo.png"
-                width={263}
+                src="/community-hub-logo.png"
+                width={1774}
               />
             </Link>
             <div className="hidden lg:block">
@@ -333,11 +333,11 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             <div className="ml-auto flex items-center gap-3">
               <span
                 aria-label={`Wallet balance ${walletBalance}`}
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-[#f5f8f3] px-3 text-[#EA6925]"
+                className="inline-flex h-10 items-center gap-2 rounded-none border border-primary bg-[#f5f8f3] px-3 text-[#EA6925]"
                 role="group"
               >
                 <Wallet aria-hidden="true" className="size-4.5" />
-                <span className="text-sm font-bold tabular-nums">
+                <span className="text-sm font-bold tabular-nums text-black">
                   {walletBalance}
                 </span>
               </span>

@@ -9,9 +9,18 @@ import {
   CardContent,
   CardTitle,
 } from "@/components/ui/card"
-import { shopProducts } from "@/components/home/shop-products"
+import {
+  resolveHomepageAsset,
+  type ManagedProduct,
+} from "@/lib/site-content"
 
-export function OurShopSection() {
+export function OurShopSection({
+  content,
+  products,
+}: {
+  content: { eyebrow: string; title: string; description: string }
+  products: ManagedProduct[]
+}) {
   const productsTrack = useRef<HTMLDivElement>(null)
   const [isAutoPlaying, setIsAutoPlaying] = useState(false)
 
@@ -88,13 +97,13 @@ export function OurShopSection() {
         <div className="flex items-end justify-between gap-6">
           <div className="max-w-3xl">
             <p className="font-heading text-base font-bold text-secondary-foreground sm:text-lg">
-              Our Shop
+              {content.eyebrow}
             </p>
             <h2 className="mt-2 font-heading text-3xl font-bold leading-tight tracking-tight text-[#202c24] sm:text-4xl lg:text-[42px]">
-              Explore Our Products
+              {content.title}
             </h2>
             <p className="mt-4 text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
-              Demo product images and details shown for preview.
+              {content.description}
             </p>
           </div>
           <div className="flex shrink-0 gap-2">
@@ -152,26 +161,36 @@ export function OurShopSection() {
           role="region"
           tabIndex={0}
         >
-          {shopProducts.map(({ name, image, price }) => (
+          {products.length === 0 ? (
+            <p className="w-full border border-dashed border-border px-5 py-10 text-center text-sm text-muted-foreground">
+              No shop products are available right now.
+            </p>
+          ) : products.map((product) => (
             <Card
               className="w-[min(82vw,300px)] shrink-0 snap-start overflow-hidden rounded-none border-border/70 bg-white py-0 shadow-sm [&>img:first-child]:rounded-none sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3.75rem)/4)]"
               data-shop-slide="true"
-              key={name}
+              key={product.id}
             >
               <Image
-                alt={name}
+                alt={product.name}
                 className="aspect-4/3 w-full object-cover"
                 height={360}
                 sizes="(min-width: 1280px) 290px, (min-width: 1024px) calc((100vw - 124px) / 4), (min-width: 640px) 280px, 82vw"
-                src={image}
+                src={resolveHomepageAsset(product.image_url)}
+                unoptimized
                 width={480}
               />
               <CardContent className="space-y-2 p-4">
                 <CardTitle className="font-heading text-base font-bold text-[#26372a] sm:text-lg">
-                  {name}
+                  {product.name}
                 </CardTitle>
+                {product.description && (
+                  <p className="line-clamp-2 text-sm text-muted-foreground">
+                    {product.description}
+                  </p>
+                )}
                 <p className="font-heading text-xl font-bold text-orange-700">
-                  ৳ {price}
+                  ৳ {product.effective_price}
                 </p>
               </CardContent>
             </Card>

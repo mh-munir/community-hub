@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import {
+  ArrowRight,
   ArrowUpRight,
   CalendarDays,
   CheckCircle2,
@@ -65,8 +66,8 @@ function MetricCard({
   icon: LucideIcon
 }) {
   return (
-    <Card className="rounded-2xl border-0 bg-white py-0 shadow-sm ring-1 ring-[#e9eee8]">
-      <CardContent className="flex items-start justify-between gap-3 p-5">
+    <Card className="relative h-full min-h-[142px] rounded-none border-0 bg-[linear-gradient(135deg,#ffffff_0%,#fffaf5_55%,#fff1e6_100%)] py-0 shadow-sm ring-1 ring-[#e9eee8]">
+      <CardContent className="flex h-full items-start justify-between gap-3 p-5 pb-10">
         <div className="min-w-0">
           <p className="text-sm font-medium text-[#758078]">{label}</p>
           <p className="mt-2 truncate font-heading text-2xl font-bold text-[#2c3b30]">
@@ -77,6 +78,10 @@ function MetricCard({
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#FFF1E8] text-[#EA6925]">
           <Icon aria-hidden="true" className="size-5" />
         </span>
+        <ArrowRight
+          aria-hidden="true"
+          className="absolute right-4 bottom-4 size-4 text-[#EA6925]"
+        />
       </CardContent>
     </Card>
   )
@@ -183,13 +188,13 @@ export default function DashboardPage() {
     : 0
   const shareAndEarnCard = (
     <Card
-      className={`h-full rounded-2xl border-0 bg-white py-0 shadow-sm ring-1 ring-[#e9eee8] ${
+      className={`relative h-full min-h-[142px] rounded-none border-0 bg-[linear-gradient(135deg,#ffffff_0%,#fffaf5_55%,#fff1e6_100%)] py-0 shadow-sm ring-1 ring-[#e9eee8] ${
         shareAndEarnEnabled
           ? "transition hover:-translate-y-0.5 hover:shadow-md"
           : "cursor-not-allowed opacity-75"
       }`}
     >
-      <CardContent className="flex items-start justify-between gap-3 p-5">
+      <CardContent className="flex h-full items-start justify-between gap-3 p-5 pb-10">
         <span className="min-w-0">
           <span className="block text-sm font-medium text-[#758078]">
             Share and Earn
@@ -235,6 +240,10 @@ export default function DashboardPage() {
             <LockKeyhole aria-hidden="true" className="size-5" />
           )}
         </span>
+        <ArrowRight
+          aria-hidden="true"
+          className="absolute right-4 bottom-4 size-4 text-[#EA6925]"
+        />
       </CardContent>
     </Card>
   )
@@ -492,7 +501,7 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Link
-          className="block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA6925]"
+          className="block h-full rounded-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA6925]"
           href="/dashboard/referrals"
         >
           <MetricCard
@@ -507,11 +516,11 @@ export default function DashboardPage() {
           />
         </Link>
         <Link
-          className="group block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA6925]"
+          className="group block h-full rounded-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA6925]"
           href="/dashboard/my-hub"
         >
-          <Card className="h-full rounded-2xl border-0 bg-white py-0 shadow-sm ring-1 ring-[#e9eee8] transition hover:-translate-y-0.5 hover:shadow-md">
-            <CardContent className="flex items-start justify-between gap-3 p-5">
+          <Card className="relative h-full min-h-[142px] rounded-none border-0 bg-[linear-gradient(135deg,#ffffff_0%,#fffaf5_55%,#fff1e6_100%)] py-0 shadow-sm ring-1 ring-[#e9eee8] transition hover:-translate-y-0.5 hover:shadow-md">
+            <CardContent className="flex h-full items-start justify-between gap-3 p-5 pb-10">
               <span className="min-w-0">
                 <span className="block text-sm font-medium text-[#758078]">
                   My Hub
@@ -530,6 +539,10 @@ export default function DashboardPage() {
               <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#FFF1E8] text-[#EA6925]">
                 <Network aria-hidden="true" className="size-5" />
               </span>
+              <ArrowRight
+                aria-hidden="true"
+                className="absolute right-4 bottom-4 size-4 text-[#EA6925]"
+              />
             </CardContent>
           </Card>
         </Link>
@@ -547,7 +560,7 @@ export default function DashboardPage() {
         />
         {shareAndEarnEnabled ? (
           <Link
-            className="group block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA6925]"
+            className="group block h-full rounded-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA6925]"
             href="/dashboard/share-and-earn"
           >
             {shareAndEarnCard}
@@ -558,7 +571,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-2">
-        <Card className="rounded-2xl border-0 bg-white py-0 shadow-sm ring-1 ring-[#e9eee8]">
+        <Card className="rounded-none border-0 bg-white py-0 shadow-sm ring-1 ring-[#e9eee8]">
           <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-[#edf0ec] px-5 py-5 sm:px-6">
             <div>
               <CardTitle className="text-lg font-bold text-[#2c3b30]">
@@ -608,7 +621,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border-0 bg-white py-0 shadow-sm ring-1 ring-[#e9eee8]">
+        <Card className="rounded-none border-0 bg-white py-0 shadow-sm ring-1 ring-[#e9eee8]">
           <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-[#edf0ec] px-5 py-5 sm:px-6">
             <div>
               <CardTitle className="text-lg font-bold text-[#2c3b30]">

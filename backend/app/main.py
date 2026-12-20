@@ -1,18 +1,34 @@
 import logging
-import secrets
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from math import ceil
+from pathlib import Path
+from typing import Literal
+from uuid import uuid4
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, literal, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, aliased
 
 from app.config import settings
+from app.content_service import get_homepage_content, initialize_homepage_content
+from app.admin_service import (
+    AdminAccountNotFoundError,
+    DuplicateAdminEmailError,
+    ProtectedSuperAdminError,
+    authenticate_admin,
+    bootstrap_super_admin,
+    create_admin_account,
+    get_admin_for_session,
+    list_admin_accounts,
+    revoke_admin_session,
+    set_admin_active,
+)
 from app.auth_service import (
     DuplicatePhoneError,
     InvalidReferralCodeError,
@@ -26,18 +42,38 @@ from app.database import (
     check_database_connection,
     engine,
     ensure_purchase_order_review_note_column,
+    ensure_catalog_product_cost_and_discount_columns,
+    ensure_catalog_product_secondary_image_column,
     ensure_referral_columns,
     ensure_user_member_type_column,
     ensure_wallet_balance_column,
     get_db,
+    SessionLocal,
 )
-from app.models import PurchaseOrder, ReferralCommission, User
+from app.models import (
+    AdminAccount,
+    CatalogProduct,
+    PurchaseOrder,
+    ReferralCommission,
+    SiteContent,
+    User,
+)
 from app.schemas import (
+    AdminAccountResponse,
+    AdminAuthResponse,
+    AdminLoginRequest,
+    AdminOverviewResponse,
+    AdminStatusRequest,
     AdminOrderResponse,
     AuthResponse,
+    CatalogProductCreate,
+    CatalogProductResponse,
+    CatalogProductUpdate,
     CreatePurchaseOrderRequest,
+    CreateAdminRequest,
     DirectReferralActivationResponse,
     LoginRequest,
+    HomepageContent,
     PaymentConfigResponse,
     PublicStatsResponse,
     PurchaseOrderResponse,
@@ -48,22 +84,12 @@ from app.schemas import (
     RegisterRequest,
     RejectOrderRequest,
     UserResponse,
+    UploadedImageResponse,
 )
-from app.security import SESSION_COOKIE_NAME
+from app.security import ADMIN_SESSION_COOKIE_NAME, SESSION_COOKIE_NAME
 
-ACTIVATION_PRICE = Decimal("350.00")
 ACTIVATION_WINDOW_DAYS = 30
 SHARE_AND_EARN_REQUIRED_ACTIVATIONS = 3
-SHOP_PRODUCT_PRICES = {
-    "Botanical Skincare Set": Decimal("300.00"),
-    "Moisturizer & Serum Set": Decimal("250.00"),
-    "Natural Body Care Set": Decimal("200.00"),
-    "Daily Skincare Set": Decimal("350.00"),
-    "Botanical Cleanser Set": Decimal("250.00"),
-    "Hydration Boost Set": Decimal("300.00"),
-    "Natural Care Essentials": Decimal("350.00"),
-    "Everyday Moisturizer Set": Decimal("200.00"),
-}
 GENERATION_REWARDS = (
     Decimal("12.00"),
     Decimal("10.00"),
@@ -79,6 +105,25 @@ GENERATION_REWARDS = (
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+MEDIA_DIR = Path(__file__).resolve().parents[1] / "media"
+MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
+IMAGE_FORMATS = {
+    b"\xff\xd8\xff": ".jpg",
+    b"\x89PNG\r\n\x1a\n": ".png",
+}
+
+
+def image_extension(contents: bytes) -> str | None:
+    for signature, extension in IMAGE_FORMATS.items():
+        if contents.startswith(signature):
+            return extension
+    if (
+        len(contents) >= 12
+        and contents.startswith(b"RIFF")
+        and contents[8:12] == b"WEBP"
+    ):
+        return ".webp"
+    return None
 
 
 @asynccontextmanager
@@ -88,10 +133,22 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
     ensure_user_member_type_column(engine)
     ensure_referral_columns(engine)
     ensure_purchase_order_review_note_column(engine)
+    ensure_catalog_product_cost_and_discount_columns(engine)
+    ensure_catalog_product_secondary_image_column(engine)
+    with SessionLocal() as db:
+        initialize_homepage_content(db)
+        bootstrap_super_admin(
+            db,
+            settings.super_admin_email,
+            settings.super_admin_password.get_secret_value(),
+            settings.super_admin_name,
+        )
     yield
 
 
 app = FastAPI(title="Community Hub API", version="0.1.0", lifespan=lifespan)
+MEDIA_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/media", StaticFiles(directory=str(MEDIA_DIR)), name="media")
 
 app.add_middleware(
     CORSMiddleware,
@@ -114,6 +171,18 @@ def set_session_cookie(response: Response, token: str) -> None:
     )
 
 
+def set_admin_session_cookie(response: Response, token: str) -> None:
+    response.set_cookie(
+        key=ADMIN_SESSION_COOKIE_NAME,
+        value=token,
+        max_age=settings.session_ttl_seconds,
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite="lax",
+        path="/",
+    )
+
+
 def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
     token = request.cookies.get(SESSION_COOKIE_NAME)
     if token is None:
@@ -125,20 +194,29 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
     return user
 
 
-def require_admin_review_token(
-    x_admin_token: str | None = Header(default=None),
-) -> None:
-    configured_token = settings.admin_review_token
-    if not configured_token:
+def get_current_admin(
+    request: Request,
+    db: Session = Depends(get_db),
+) -> AdminAccount:
+    token = request.cookies.get(ADMIN_SESSION_COOKIE_NAME)
+    if token is None:
+        raise HTTPException(status_code=401, detail="Admin login is required.")
+
+    admin = get_admin_for_session(db, token)
+    if admin is None:
+        raise HTTPException(status_code=401, detail="Admin session has expired.")
+    return admin
+
+
+def require_super_admin(
+    admin: AdminAccount = Depends(get_current_admin),
+) -> AdminAccount:
+    if admin.role != "super_admin":
         raise HTTPException(
-            status_code=503,
-            detail="Admin review is not configured.",
+            status_code=403,
+            detail="Super-admin access is required for this action.",
         )
-    if x_admin_token is None or not secrets.compare_digest(
-        x_admin_token,
-        configured_token,
-    ):
-        raise HTTPException(status_code=401, detail="Invalid admin review token.")
+    return admin
 
 
 def member_id(user_id: int) -> str:
@@ -148,23 +226,38 @@ def member_id(user_id: int) -> str:
 def get_order_amount(
     payload: CreatePurchaseOrderRequest,
     user: User,
+    db: Session,
 ) -> tuple[Decimal, list[dict[str, object]]]:
     if payload.order_type == "activation":
-        return ACTIVATION_PRICE, [
+        activation_price = get_homepage_content(db).activation.price
+        return activation_price, [
             {
                 "name": "Activation Plan",
                 "quantity": 1,
-                "unit_price": str(ACTIVATION_PRICE),
+                "unit_price": str(activation_price),
                 "selected_products": user.selected_products,
             }
         ]
 
     items: list[dict[str, object]] = []
     total = Decimal("0.00")
+    product_names = [item.name for item in payload.items]
+    products = db.scalars(
+        select(CatalogProduct).where(
+            CatalogProduct.category == "shop",
+            CatalogProduct.is_active.is_(True),
+            CatalogProduct.name.in_(product_names),
+        )
+    ).all()
+    products_by_name = {product.name: product for product in products}
     for item in payload.items:
-        unit_price = SHOP_PRODUCT_PRICES.get(item.name)
-        if unit_price is None:
+        product = products_by_name.get(item.name)
+        if product is None:
             raise HTTPException(status_code=422, detail="Choose a valid shop product.")
+        unit_price = max(
+            Decimal("0.00"),
+            product.price - product.discount_amount,
+        )
         total += unit_price * item.quantity
         items.append(
             {
@@ -193,6 +286,31 @@ def health() -> dict[str, str]:
         ) from exc
 
     return {"status": "ok", "database": "connected"}
+
+
+@app.get("/api/public/homepage", response_model=HomepageContent)
+def public_homepage_content(db: Session = Depends(get_db)) -> HomepageContent:
+    try:
+        return get_homepage_content(db)
+    except LookupError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Homepage content is not available.",
+        ) from exc
+
+
+@app.get("/api/public/products", response_model=list[CatalogProductResponse])
+def public_products(
+    category: Literal["activation", "shop"] | None = Query(default=None),
+    db: Session = Depends(get_db),
+) -> list[CatalogProductResponse]:
+    statement = select(CatalogProduct).where(CatalogProduct.is_active.is_(True))
+    if category is not None:
+        statement = statement.where(CatalogProduct.category == category)
+    products = db.scalars(
+        statement.order_by(CatalogProduct.sort_order, CatalogProduct.id)
+    ).all()
+    return [CatalogProductResponse.model_validate(product) for product in products]
 
 
 @app.get("/api/public/stats", response_model=PublicStatsResponse)
@@ -230,6 +348,21 @@ def register(
     response: Response,
     db: Session = Depends(get_db),
 ) -> AuthResponse:
+    available_products = set(
+        db.scalars(
+            select(CatalogProduct.name).where(
+                CatalogProduct.category == "activation",
+                CatalogProduct.is_active.is_(True),
+                CatalogProduct.name.in_(payload.selected_products),
+            )
+        ).all()
+    )
+    if available_products != set(payload.selected_products):
+        raise HTTPException(
+            status_code=422,
+            detail="Choose two available activation products.",
+        )
+
     try:
         user, token = register_user(db, payload)
     except DuplicatePhoneError as exc:
@@ -290,12 +423,27 @@ def logout(
 
 
 @app.get("/api/payments/config", response_model=PaymentConfigResponse)
-def payment_config() -> PaymentConfigResponse:
+def payment_config(db: Session = Depends(get_db)) -> PaymentConfigResponse:
+    activation_price = get_homepage_content(db).activation.price
+    shop_products = db.scalars(
+        select(CatalogProduct)
+        .where(
+            CatalogProduct.category == "shop",
+            CatalogProduct.is_active.is_(True),
+        )
+        .order_by(CatalogProduct.sort_order, CatalogProduct.id)
+    ).all()
     return PaymentConfigResponse(
         bkash_number=settings.bkash_payment_number.strip() or None,
         nagad_number=settings.nagad_payment_number.strip() or None,
-        activation_price=ACTIVATION_PRICE,
-        shop_products=SHOP_PRODUCT_PRICES,
+        activation_price=activation_price,
+        shop_products={
+            product.name: max(
+                Decimal("0.00"),
+                product.price - product.discount_amount,
+            )
+            for product in shop_products
+        },
     )
 
 
@@ -320,7 +468,7 @@ def create_purchase_order(
             detail=f"{payload.payment_method.title()} payments are not configured.",
         )
 
-    amount, items = get_order_amount(payload, user)
+    amount, items = get_order_amount(payload, user, db)
     order = PurchaseOrder(
         user_id=user.id,
         order_type=payload.order_type,
@@ -520,10 +668,351 @@ def referral_network(
     )
 
 
+@app.post("/api/admin/auth/login", response_model=AdminAuthResponse)
+def admin_login(
+    payload: AdminLoginRequest,
+    response: Response,
+    db: Session = Depends(get_db),
+) -> AdminAuthResponse:
+    result = authenticate_admin(db, payload)
+    if result is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Email or password is incorrect.",
+        )
+
+    admin, token = result
+    set_admin_session_cookie(response, token)
+    return AdminAuthResponse(admin=AdminAccountResponse.model_validate(admin))
+
+
+@app.get("/api/admin/auth/me", response_model=AdminAccountResponse)
+def current_admin(
+    admin: AdminAccount = Depends(get_current_admin),
+) -> AdminAccountResponse:
+    return AdminAccountResponse.model_validate(admin)
+
+
+@app.post("/api/admin/auth/logout")
+def admin_logout(
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    token = request.cookies.get(ADMIN_SESSION_COOKIE_NAME)
+    if token is not None:
+        revoke_admin_session(db, token)
+    response.delete_cookie(
+        key=ADMIN_SESSION_COOKIE_NAME,
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite="lax",
+        path="/",
+    )
+    return {"status": "logged out"}
+
+
+@app.get(
+    "/api/admin/overview",
+    response_model=AdminOverviewResponse,
+    dependencies=[Depends(get_current_admin)],
+)
+def admin_overview(db: Session = Depends(get_db)) -> AdminOverviewResponse:
+    total_users = db.scalar(select(func.count(User.id))) or 0
+    total_activation_sales = db.scalar(
+        select(func.count(PurchaseOrder.id)).where(
+            PurchaseOrder.order_type == "activation",
+            PurchaseOrder.status == "approved",
+        )
+    ) or 0
+    activation_sales_value = db.scalar(
+        select(func.coalesce(func.sum(PurchaseOrder.total_amount), 0)).where(
+            PurchaseOrder.order_type == "activation",
+            PurchaseOrder.status == "approved",
+        )
+    ) or Decimal("0.00")
+    total_chp = db.scalar(
+        select(func.count(User.id)).where(User.member_type == "chp")
+    ) or 0
+    total_chp_investment = db.scalar(
+        select(func.coalesce(func.sum(PurchaseOrder.total_amount), 0))
+        .join(User, PurchaseOrder.user_id == User.id)
+        .where(
+            User.member_type == "chp",
+            PurchaseOrder.order_type == "activation",
+            PurchaseOrder.status == "approved",
+        )
+    ) or Decimal("0.00")
+    shop_products = db.scalar(
+        select(func.count(CatalogProduct.id)).where(
+            CatalogProduct.category == "shop",
+            CatalogProduct.is_active.is_(True),
+        )
+    ) or 0
+    shop_product_sales_value = db.scalar(
+        select(func.coalesce(func.sum(PurchaseOrder.total_amount), 0)).where(
+            PurchaseOrder.order_type == "shop",
+            PurchaseOrder.status == "approved",
+        )
+    ) or Decimal("0.00")
+    total_investment = db.scalar(
+        select(func.coalesce(func.sum(CatalogProduct.cost_price), 0)).where(
+            CatalogProduct.is_active.is_(True)
+        )
+    ) or Decimal("0.00")
+    pending_orders = db.scalar(
+        select(func.count(PurchaseOrder.id)).where(
+            PurchaseOrder.status == "pending_review"
+        )
+    ) or 0
+    approved_orders = db.scalar(
+        select(func.count(PurchaseOrder.id)).where(
+            PurchaseOrder.status == "approved"
+        )
+    ) or 0
+    rejected_orders = db.scalar(
+        select(func.count(PurchaseOrder.id)).where(
+            PurchaseOrder.status == "rejected"
+        )
+    ) or 0
+    approved_order_value = db.scalar(
+        select(func.coalesce(func.sum(PurchaseOrder.total_amount), 0)).where(
+            PurchaseOrder.status == "approved"
+        )
+    ) or Decimal("0.00")
+    active_admins = db.scalar(
+        select(func.count(AdminAccount.id)).where(AdminAccount.is_active.is_(True))
+    ) or 0
+    return AdminOverviewResponse(
+        total_users=total_users,
+        total_activation_sales=total_activation_sales,
+        activation_sales_value=activation_sales_value,
+        total_chp=total_chp,
+        total_chp_investment=total_chp_investment,
+        shop_products=shop_products,
+        shop_product_sales_value=shop_product_sales_value,
+        total_investment=total_investment,
+        pending_orders=pending_orders,
+        approved_orders=approved_orders,
+        rejected_orders=rejected_orders,
+        approved_order_value=approved_order_value,
+        active_admins=active_admins,
+    )
+
+
+@app.get(
+    "/api/admin/homepage",
+    response_model=HomepageContent,
+    dependencies=[Depends(get_current_admin)],
+)
+def admin_homepage_content(db: Session = Depends(get_db)) -> HomepageContent:
+    try:
+        return get_homepage_content(db)
+    except LookupError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Homepage content is not available.",
+        ) from exc
+
+
+@app.put(
+    "/api/admin/homepage",
+    response_model=HomepageContent,
+    dependencies=[Depends(get_current_admin)],
+)
+def update_homepage_content(
+    payload: HomepageContent,
+    db: Session = Depends(get_db),
+) -> HomepageContent:
+    record = db.get(SiteContent, 1)
+    if record is None:
+        record = SiteContent(id=1, content=payload.model_dump(mode="json"))
+        db.add(record)
+    else:
+        record.content = payload.model_dump(mode="json")
+    db.commit()
+    db.refresh(record)
+    return HomepageContent.model_validate(record.content)
+
+
+@app.get(
+    "/api/admin/products",
+    response_model=list[CatalogProductResponse],
+    dependencies=[Depends(get_current_admin)],
+)
+def admin_products(
+    category: Literal["activation", "shop"] = Query(...),
+    db: Session = Depends(get_db),
+) -> list[CatalogProductResponse]:
+    products = db.scalars(
+        select(CatalogProduct)
+        .where(CatalogProduct.category == category)
+        .order_by(CatalogProduct.sort_order, CatalogProduct.id)
+    ).all()
+    return [CatalogProductResponse.model_validate(product) for product in products]
+
+
+@app.post(
+    "/api/admin/products",
+    response_model=CatalogProductResponse,
+    status_code=201,
+    dependencies=[Depends(get_current_admin)],
+)
+def create_catalog_product(
+    payload: CatalogProductCreate,
+    db: Session = Depends(get_db),
+) -> CatalogProductResponse:
+    product = CatalogProduct(**payload.model_dump())
+    db.add(product)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="A product with this name already exists in this catalog.",
+        ) from exc
+    db.refresh(product)
+    return CatalogProductResponse.model_validate(product)
+
+
+@app.patch(
+    "/api/admin/products/{product_id}",
+    response_model=CatalogProductResponse,
+    dependencies=[Depends(get_current_admin)],
+)
+def update_catalog_product(
+    product_id: int,
+    payload: CatalogProductUpdate,
+    db: Session = Depends(get_db),
+) -> CatalogProductResponse:
+    product = db.get(CatalogProduct, product_id)
+    if product is None:
+        raise HTTPException(status_code=404, detail="Product not found.")
+
+    updates = payload.model_dump(exclude_unset=True)
+    next_price = updates.get("price", product.price)
+    next_discount = updates.get("discount_amount", product.discount_amount)
+    if next_discount > next_price:
+        raise HTTPException(
+            status_code=422,
+            detail="Discount cannot be greater than the selling price.",
+        )
+
+    for field_name, value in updates.items():
+        setattr(product, field_name, value)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="A product with this name already exists in this catalog.",
+        ) from exc
+    db.refresh(product)
+    return CatalogProductResponse.model_validate(product)
+
+
+@app.delete(
+    "/api/admin/products/{product_id}",
+    dependencies=[Depends(get_current_admin)],
+)
+def delete_catalog_product(
+    product_id: int,
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    product = db.get(CatalogProduct, product_id)
+    if product is None:
+        raise HTTPException(status_code=404, detail="Product not found.")
+    db.delete(product)
+    db.commit()
+    return {"status": "deleted"}
+
+
+@app.post(
+    "/api/admin/uploads",
+    response_model=UploadedImageResponse,
+    status_code=201,
+    dependencies=[Depends(get_current_admin)],
+)
+async def upload_admin_image(
+    file: UploadFile = File(...),
+) -> UploadedImageResponse:
+    contents = await file.read(MAX_IMAGE_SIZE_BYTES + 1)
+    await file.close()
+    if len(contents) > MAX_IMAGE_SIZE_BYTES:
+        raise HTTPException(status_code=413, detail="Image must be 5 MB or smaller.")
+
+    extension = image_extension(contents)
+    if extension is None:
+        raise HTTPException(
+            status_code=415,
+            detail="Upload a valid JPEG, PNG, or WebP image.",
+        )
+
+    filename = f"{uuid4().hex}{extension}"
+    (MEDIA_DIR / filename).write_bytes(contents)
+    return UploadedImageResponse(url=f"/media/{filename}")
+
+
+@app.get(
+    "/api/admin/team",
+    response_model=list[AdminAccountResponse],
+    dependencies=[Depends(require_super_admin)],
+)
+def admin_team(db: Session = Depends(get_db)) -> list[AdminAccountResponse]:
+    return [
+        AdminAccountResponse.model_validate(admin)
+        for admin in list_admin_accounts(db)
+    ]
+
+
+@app.post(
+    "/api/admin/team",
+    response_model=AdminAccountResponse,
+    status_code=201,
+)
+def add_admin_to_team(
+    payload: CreateAdminRequest,
+    current_admin: AdminAccount = Depends(require_super_admin),
+    db: Session = Depends(get_db),
+) -> AdminAccountResponse:
+    try:
+        admin = create_admin_account(db, payload, current_admin.id)
+    except DuplicateAdminEmailError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail="An admin account with this email already exists.",
+        ) from exc
+    return AdminAccountResponse.model_validate(admin)
+
+
+@app.patch(
+    "/api/admin/team/{admin_id}",
+    response_model=AdminAccountResponse,
+)
+def update_admin_status(
+    admin_id: int,
+    payload: AdminStatusRequest,
+    _: AdminAccount = Depends(require_super_admin),
+    db: Session = Depends(get_db),
+) -> AdminAccountResponse:
+    try:
+        admin = set_admin_active(db, admin_id, payload.is_active)
+    except AdminAccountNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Admin account not found.") from exc
+    except ProtectedSuperAdminError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail="Super-admin access cannot be changed here.",
+        ) from exc
+    return AdminAccountResponse.model_validate(admin)
+
+
 @app.get(
     "/api/admin/orders",
     response_model=list[AdminOrderResponse],
-    dependencies=[Depends(require_admin_review_token)],
+    dependencies=[Depends(get_current_admin)],
 )
 def pending_purchase_orders(db: Session = Depends(get_db)) -> list[AdminOrderResponse]:
     orders = db.scalars(
@@ -546,7 +1035,7 @@ def pending_purchase_orders(db: Session = Depends(get_db)) -> list[AdminOrderRes
 @app.post(
     "/api/admin/orders/{order_id}/approve",
     response_model=AdminOrderResponse,
-    dependencies=[Depends(require_admin_review_token)],
+    dependencies=[Depends(get_current_admin)],
 )
 def approve_purchase_order(
     order_id: int,
@@ -603,7 +1092,7 @@ def approve_purchase_order(
 @app.post(
     "/api/admin/orders/{order_id}/reject",
     response_model=AdminOrderResponse,
-    dependencies=[Depends(require_admin_review_token)],
+    dependencies=[Depends(get_current_admin)],
 )
 def reject_purchase_order(
     order_id: int,

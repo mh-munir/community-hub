@@ -98,24 +98,41 @@ from that member's latest approved activation date.
 Members submit paid-order transaction IDs at `/dashboard/orders`. Product
 prices are validated by the backend. Payments currently use personal bKash or
 Nagad numbers and are **not automatically verified**. Do not approve an order
-until its payment is checked against the receiving account. The protected
-manual review page is `/admin/orders`; it requires a strong
-`ADMIN_REVIEW_TOKEN`. Approving an order credits its eligible uplines'
+until its payment is checked against the receiving account. Admins sign in at
+`/admin/login` with an email and password; authenticated admins can review
+orders at `/admin/orders`. The first Super Admin is created from the backend
+environment configuration. Super Admins can create and deactivate staff admin
+accounts at `/admin/team`; staff admins can review orders but cannot manage
+admin access. Admin sessions are stored as hashed, revocable database sessions
+in a separate HttpOnly cookie. Approving an order credits its eligible uplines'
 wallets once. Wallet withdrawals and payment-gateway integration are not
 implemented.
+
+Admins can update the public homepage at `/admin/content`, including its copy,
+navigation labels, logo, hero image, activation price, and section cards. Manage
+the activation and shop catalogs separately at `/admin/activation-products` and
+`/admin/shop-products`. Product records and homepage content are stored in
+PostgreSQL. Image uploads accept JPEG, PNG, and WebP files up to 5 MB; uploaded
+files are persisted in the `api_media` Docker volume. Product catalogs start
+empty rather than displaying demo products. Add at least two active activation
+products before registration can be completed.
 
 ## Configuration
 
 - `backend/.env`: `DATABASE_URL`, comma-separated `FRONTEND_ORIGINS`,
   `SESSION_TTL_SECONDS`, `COOKIE_SECURE`, `BKASH_PAYMENT_NUMBER`,
-  `NAGAD_PAYMENT_NUMBER`, and a strong private `ADMIN_REVIEW_TOKEN`.
+  `NAGAD_PAYMENT_NUMBER`, and the first-admin bootstrap values
+  `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD`, and optionally
+  `SUPER_ADMIN_NAME`.
 - `frontend/.env`: browser-visible `NEXT_PUBLIC_API_URL`.
 - The project-root `.env` configures Docker Compose, including the database
-  connection string, payment receiving numbers, admin review token, and the
-  frontend API URL.
-- Generate an admin token locally with
-  `python -c "import secrets; print(secrets.token_urlsafe(32))"` and keep it
-  private. Do not commit the generated token or real payment numbers.
+  connection string, payment receiving numbers, the `SUPER_ADMIN_*` bootstrap
+  values, and the frontend API URL.
+- Before the first backend startup, set a unique admin email and a strong
+  password of at least 12 characters in the backend environment. Keep these
+  credentials private and do not commit them. Startup creates the Super Admin
+  only if that email is not already registered as an admin. It never resets an
+  existing password or promotes an existing staff account.
 - Compose uses development credentials for local use only. Set secure
   credentials before deploying to a shared or production environment. Use
   HTTPS and set `COOKIE_SECURE=true` in production.

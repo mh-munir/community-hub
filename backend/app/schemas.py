@@ -5,14 +5,14 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-
-ALLOWED_REGISTRATION_PRODUCTS = {
-    "Botanical Skincare Set",
-    "Moisturizer & Serum Set",
-    "Natural Body Care Set",
-    "Daily Skincare Set",
-}
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    computed_field,
+    field_validator,
+    model_validator,
+)
 
 
 def normalize_phone(value: str) -> str:
@@ -79,11 +79,6 @@ class RegisterRequest(BaseModel):
     def validate_registration(self) -> RegisterRequest:
         if len(set(self.selected_products)) != 2:
             raise ValueError("Choose two different products.")
-        if any(
-            product not in ALLOWED_REGISTRATION_PRODUCTS
-            for product in self.selected_products
-        ):
-            raise ValueError("Choose products from the available registration list.")
         if not self.privacy_policy_accepted:
             raise ValueError("You must accept the Privacy Policy.")
         return self
@@ -230,3 +225,319 @@ class RejectOrderRequest(BaseModel):
         if not reason:
             raise ValueError("Enter a reason for rejecting the order.")
         return reason
+
+
+def normalize_email(value: str) -> str:
+    email = value.strip().lower()
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        raise ValueError("Enter a valid email address.")
+    return email
+
+
+class AdminLoginRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def clean_email(cls, value: str) -> str:
+        return normalize_email(value)
+
+
+class CreateAdminRequest(BaseModel):
+    full_name: str = Field(min_length=1, max_length=120)
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=12, max_length=128)
+
+    @field_validator("full_name")
+    @classmethod
+    def clean_admin_name(cls, value: str) -> str:
+        full_name = value.strip()
+        if not full_name:
+            raise ValueError("Enter the administrator's name.")
+        return full_name
+
+    @field_validator("email")
+    @classmethod
+    def clean_admin_email(cls, value: str) -> str:
+        return normalize_email(value)
+
+
+class AdminStatusRequest(BaseModel):
+    is_active: bool
+
+
+class AdminAccountResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    email: str
+    full_name: str
+    role: Literal["admin", "super_admin"]
+    is_active: bool
+    created_at: datetime
+
+
+class AdminAuthResponse(BaseModel):
+    admin: AdminAccountResponse
+
+
+class AdminOverviewResponse(BaseModel):
+    total_users: int
+    total_activation_sales: int
+    activation_sales_value: Decimal
+    total_chp: int
+    total_chp_investment: Decimal
+    shop_products: int
+    shop_product_sales_value: Decimal
+    total_investment: Decimal
+    pending_orders: int
+    approved_orders: int
+    rejected_orders: int
+    approved_order_value: Decimal
+    active_admins: int
+
+
+class HomepageBrandContent(BaseModel):
+    logo_url: str = Field(min_length=1, max_length=512)
+    logo_alt: str = Field(min_length=1, max_length=160)
+
+    @field_validator("logo_url")
+    @classmethod
+    def validate_logo_url(cls, value: str) -> str:
+        return validate_asset_path(value)
+
+
+class HomepageNavigationContent(BaseModel):
+    home: str = Field(min_length=1, max_length=80)
+    activation: str = Field(min_length=1, max_length=80)
+    how_it_works: str = Field(min_length=1, max_length=80)
+    about: str = Field(min_length=1, max_length=80)
+    shop: str = Field(min_length=1, max_length=80)
+    login: str = Field(min_length=1, max_length=80)
+    signup: str = Field(min_length=1, max_length=80)
+
+
+class HomepageHeroContent(BaseModel):
+    badge: str = Field(min_length=1, max_length=120)
+    title_lead: str = Field(min_length=1, max_length=120)
+    title_highlight: str = Field(min_length=1, max_length=120)
+    tagline: str = Field(min_length=1, max_length=300)
+    primary_button: str = Field(min_length=1, max_length=80)
+    secondary_button: str = Field(min_length=1, max_length=80)
+    image_url: str = Field(min_length=1, max_length=512)
+    image_alt: str = Field(min_length=1, max_length=300)
+    stats_labels: list[str] = Field(min_length=3, max_length=3)
+
+    @field_validator("image_url")
+    @classmethod
+    def validate_image_url(cls, value: str) -> str:
+        return validate_asset_path(value)
+
+
+class HomepageFeature(BaseModel):
+    icon: Literal[
+        "sprout",
+        "users",
+        "support",
+        "compass",
+        "lock",
+        "globe",
+        "target",
+        "heart",
+        "lightbulb",
+    ] = "sprout"
+    title: str = Field(min_length=1, max_length=120)
+    description: str = Field(min_length=1, max_length=500)
+
+
+class HomepageSectionContent(BaseModel):
+    eyebrow: str = Field(min_length=1, max_length=120)
+    title: str = Field(min_length=1, max_length=180)
+    description: str = Field(min_length=1, max_length=600)
+
+
+class HomepageFeatureSection(HomepageSectionContent):
+    items: list[HomepageFeature] = Field(min_length=1, max_length=8)
+
+
+class HomepageActivationContent(BaseModel):
+    eyebrow: str = Field(min_length=1, max_length=120)
+    title_lead: str = Field(min_length=1, max_length=120)
+    title_highlight: str = Field(min_length=1, max_length=120)
+    description: str = Field(min_length=1, max_length=600)
+    highlights: list[str] = Field(min_length=1, max_length=8)
+    price_label: str = Field(min_length=1, max_length=80)
+    price: Decimal = Field(gt=0, le=1_000_000)
+    note: str = Field(min_length=1, max_length=600)
+    product_badge: str = Field(min_length=1, max_length=80)
+    product_button: str = Field(min_length=1, max_length=80)
+
+
+class HomepageStep(BaseModel):
+    title: str = Field(min_length=1, max_length=120)
+    description: str = Field(min_length=1, max_length=500)
+
+
+class HomepageStepsContent(HomepageSectionContent):
+    steps: list[HomepageStep] = Field(min_length=1, max_length=8)
+
+
+class HomepageAboutContent(HomepageSectionContent):
+    button_label: str = Field(min_length=1, max_length=80)
+    reasons: list[HomepageFeature] = Field(min_length=1, max_length=8)
+
+
+class HomepageShopContent(BaseModel):
+    eyebrow: str = Field(min_length=1, max_length=120)
+    title: str = Field(min_length=1, max_length=180)
+    description: str = Field(min_length=1, max_length=600)
+
+
+class HomepageFooterContent(BaseModel):
+    description: str = Field(min_length=1, max_length=500)
+    social_note: str = Field(min_length=1, max_length=300)
+    quick_links_heading: str = Field(min_length=1, max_length=100)
+    programme_heading: str = Field(min_length=1, max_length=100)
+    programme_name: str = Field(min_length=1, max_length=100)
+    programme_description: str = Field(min_length=1, max_length=160)
+    programme_secondary_name: str = Field(min_length=1, max_length=100)
+    copyright_text: str = Field(min_length=1, max_length=200)
+    tagline: str = Field(min_length=1, max_length=200)
+
+
+class HomepageContent(BaseModel):
+    brand: HomepageBrandContent
+    navigation: HomepageNavigationContent
+    hero: HomepageHeroContent
+    benefits: HomepageFeatureSection
+    activation: HomepageActivationContent
+    how_it_works: HomepageStepsContent
+    about: HomepageAboutContent
+    shop: HomepageShopContent
+    footer: HomepageFooterContent
+
+
+class CatalogProductBase(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    description: str = Field(default="", max_length=1000)
+    price: Decimal = Field(gt=0, le=1_000_000)
+    cost_price: Decimal = Field(default=Decimal("0.00"), ge=0, le=1_000_000)
+    discount_amount: Decimal = Field(default=Decimal("0.00"), ge=0, le=1_000_000)
+    image_url: str = Field(min_length=1, max_length=512)
+    image_url_2: str | None = Field(default=None, max_length=512)
+    sort_order: int = Field(default=0, ge=0, le=10000)
+    is_active: bool = True
+
+    @model_validator(mode="after")
+    def validate_pricing(self) -> CatalogProductBase:
+        if self.discount_amount > self.price:
+            raise ValueError("Discount cannot be greater than the selling price.")
+        return self
+
+    @field_validator("name", "description")
+    @classmethod
+    def trim_product_text(cls, value: str) -> str:
+        return value.strip()
+
+    @field_validator("name")
+    @classmethod
+    def validate_product_name(cls, value: str) -> str:
+        if not value:
+            raise ValueError("Enter a product name.")
+        return value
+
+    @field_validator("image_url")
+    @classmethod
+    def validate_product_image_url(cls, value: str) -> str:
+        return validate_asset_path(value)
+
+    @field_validator("image_url_2")
+    @classmethod
+    def validate_secondary_product_image_url(cls, value: str | None) -> str | None:
+        return validate_asset_path(value) if value is not None else None
+
+
+class CatalogProductCreate(CatalogProductBase):
+    category: Literal["activation", "shop"]
+
+
+class CatalogProductUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    description: str | None = Field(default=None, max_length=1000)
+    price: Decimal | None = Field(default=None, gt=0, le=1_000_000)
+    cost_price: Decimal | None = Field(default=None, ge=0, le=1_000_000)
+    discount_amount: Decimal | None = Field(default=None, ge=0, le=1_000_000)
+    image_url: str | None = Field(default=None, min_length=1, max_length=512)
+    image_url_2: str | None = Field(default=None, max_length=512)
+    sort_order: int | None = Field(default=None, ge=0, le=10000)
+    is_active: bool | None = None
+
+    @model_validator(mode="after")
+    def validate_discount_fields(self) -> CatalogProductUpdate:
+        if (
+            self.price is not None
+            and self.discount_amount is not None
+            and self.discount_amount > self.price
+        ):
+            raise ValueError("Discount cannot be greater than the selling price.")
+        return self
+
+    @field_validator("name", "description")
+    @classmethod
+    def trim_updated_product_text(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return value.strip()
+
+    @field_validator("name")
+    @classmethod
+    def validate_updated_product_name(cls, value: str | None) -> str | None:
+        if value == "":
+            raise ValueError("Enter a product name.")
+        return value
+
+    @field_validator("image_url")
+    @classmethod
+    def validate_updated_product_image_url(cls, value: str | None) -> str | None:
+        return validate_asset_path(value) if value is not None else None
+
+    @field_validator("image_url_2")
+    @classmethod
+    def validate_updated_secondary_product_image_url(cls, value: str | None) -> str | None:
+        return validate_asset_path(value) if value is not None else None
+
+
+class CatalogProductResponse(CatalogProductBase):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    category: Literal["activation", "shop"]
+    created_at: datetime
+    updated_at: datetime
+
+    @computed_field
+    @property
+    def effective_price(self) -> Decimal:
+        return max(Decimal("0.00"), self.price - self.discount_amount)
+
+    @computed_field
+    @property
+    def profit_amount(self) -> Decimal:
+        return self.effective_price - self.cost_price
+
+
+class UploadedImageResponse(BaseModel):
+    url: str
+
+
+def validate_asset_path(value: str) -> str:
+    path = value.strip()
+    if (
+        not path.startswith("/")
+        or path.startswith("//")
+        or "\\" in path
+        or ".." in path.split("/")
+    ):
+        raise ValueError("Use a local image path.")
+    return path

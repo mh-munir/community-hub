@@ -16,7 +16,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html className="scroll-smooth motion-reduce:scroll-auto" lang="en">
+    <html
+      className="scroll-smooth motion-reduce:scroll-auto"
+      data-scroll-behavior="smooth"
+      lang="en"
+    >
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         <SectionAnchorHandler />
         {children}

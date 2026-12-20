@@ -4,6 +4,7 @@ import secrets
 
 PASSWORD_HASH_ITERATIONS = 600_000
 SESSION_COOKIE_NAME = "community_hub_session"
+ADMIN_SESSION_COOKIE_NAME = "community_hub_admin_session"
 
 
 def hash_password(password: str) -> str:

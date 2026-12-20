@@ -14,11 +14,17 @@ from app.main import (
     create_purchase_order,
     get_order_amount,
     public_stats,
-    require_admin_review_token,
+    require_super_admin,
     referral_network,
     referral_summary,
 )
-from app.models import PurchaseOrder, ReferralCommission, User
+from app.models import (
+    AdminAccount,
+    CatalogProduct,
+    PurchaseOrder,
+    ReferralCommission,
+    User,
+)
 from app.schemas import CreatePurchaseOrderRequest
 
 
@@ -142,8 +148,18 @@ class ReferralCommissionTests(unittest.TestCase):
             payment_method="bkash",
             transaction_id="TXN-PRICE-001",
         )
+        self.db.add(
+            CatalogProduct(
+                category="shop",
+                name="Botanical Skincare Set",
+                description="",
+                price=Decimal("300.00"),
+                image_url="/product.png",
+            )
+        )
+        self.db.commit()
 
-        amount, items = get_order_amount(request, member)
+        amount, items = get_order_amount(request, member, self.db)
 
         self.assertEqual(amount, Decimal("600.00"))
         self.assertEqual(items[0]["unit_price"], "300.00")
@@ -439,6 +455,15 @@ class ReferralCommissionTests(unittest.TestCase):
             selected_products=[],
         )
         self.db.add(member)
+        self.db.add(
+            CatalogProduct(
+                category="shop",
+                name="Botanical Skincare Set",
+                description="",
+                price=Decimal("300.00"),
+                image_url="/product.png",
+            )
+        )
         self.db.commit()
         request = CreatePurchaseOrderRequest(
             order_type="shop",
@@ -464,21 +489,24 @@ class ReferralCommissionTests(unittest.TestCase):
         finally:
             settings.bkash_payment_number = previous_number
 
-    def test_admin_review_requires_configured_secret_token(self) -> None:
-        previous_token = settings.admin_review_token
-        try:
-            settings.admin_review_token = ""
-            with self.assertRaises(HTTPException) as not_configured:
-                require_admin_review_token("anything")
-            self.assertEqual(not_configured.exception.status_code, 503)
+    def test_admin_management_requires_super_admin_role(self) -> None:
+        regular_admin = AdminAccount(
+            email="staff@example.com",
+            full_name="Staff Admin",
+            password_hash="test-hash",
+            role="admin",
+        )
+        super_admin = AdminAccount(
+            email="root@example.com",
+            full_name="Super Admin",
+            password_hash="test-hash",
+            role="super_admin",
+        )
 
-            settings.admin_review_token = "test-admin-secret"
-            with self.assertRaises(HTTPException) as wrong_token:
-                require_admin_review_token("wrong-token")
-            self.assertEqual(wrong_token.exception.status_code, 401)
-            require_admin_review_token("test-admin-secret")
-        finally:
-            settings.admin_review_token = previous_token
+        with self.assertRaises(HTTPException) as forbidden:
+            require_super_admin(regular_admin)
+        self.assertEqual(forbidden.exception.status_code, 403)
+        self.assertIs(require_super_admin(super_admin), super_admin)
 
 
 if __name__ == "__main__":

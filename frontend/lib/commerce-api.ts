@@ -143,28 +143,3 @@ export async function createPurchaseOrder(payload: {
     body: JSON.stringify(payload),
   })
 }
-
-export async function getPendingAdminOrders(token: string) {
-  return apiRequest<AdminPurchaseOrder[]>("/api/admin/orders", {
-    headers: { "X-Admin-Token": token },
-  })
-}
-
-export async function approveAdminOrder(token: string, orderId: number) {
-  return apiRequest<AdminPurchaseOrder>(`/api/admin/orders/${orderId}/approve`, {
-    method: "POST",
-    headers: { "X-Admin-Token": token },
-  })
-}
-
-export async function rejectAdminOrder(
-  token: string,
-  orderId: number,
-  reason: string,
-) {
-  return apiRequest<AdminPurchaseOrder>(`/api/admin/orders/${orderId}/reject`, {
-    method: "POST",
-    headers: { "X-Admin-Token": token },
-    body: JSON.stringify({ reason }),
-  })
-}

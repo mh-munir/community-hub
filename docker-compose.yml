@@ -25,9 +25,13 @@ services:
       COOKIE_SECURE: "${COOKIE_SECURE:-false}"
       BKASH_PAYMENT_NUMBER: "${BKASH_PAYMENT_NUMBER:-}"
       NAGAD_PAYMENT_NUMBER: "${NAGAD_PAYMENT_NUMBER:-}"
-      ADMIN_REVIEW_TOKEN: "${ADMIN_REVIEW_TOKEN:-}"
+      SUPER_ADMIN_EMAIL: "${SUPER_ADMIN_EMAIL:-}"
+      SUPER_ADMIN_PASSWORD: "${SUPER_ADMIN_PASSWORD:-}"
+      SUPER_ADMIN_NAME: "${SUPER_ADMIN_NAME:-Community Hub Super Admin}"
     ports:
       - "8000:8000"
+    volumes:
+      - api_media:/app/media
     depends_on:
       db:
         condition: service_healthy
@@ -57,3 +61,4 @@ services:
 
 volumes:
   postgres_data:
+  api_media:

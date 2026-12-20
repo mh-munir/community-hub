@@ -12,9 +12,18 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { getPublicStats, type PublicStats } from "@/lib/commerce-api"
+import {
+  resolveHomepageAsset,
+  type HomepageContent,
+} from "@/lib/site-content"
 
-export function HeroSection() {
+export function HeroSection({
+  content,
+}: {
+  content: HomepageContent["hero"]
+}) {
   const [stats, setStats] = useState<PublicStats | null>(null)
+  const [statsUnavailable, setStatsUnavailable] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -23,7 +32,10 @@ export function HeroSection() {
         if (active) setStats(result)
       })
       .catch((error: unknown) => {
-        if (active) console.error("Could not load community statistics.", error)
+        if (active) {
+          setStatsUnavailable(true)
+          console.error("Could not load community statistics.", error)
+        }
       })
 
     return () => {
@@ -146,27 +158,27 @@ export function HeroSection() {
               <UsersRound aria-hidden="true" className="size-9" strokeWidth={1.8} />
             </span>
             <span className="inline-flex items-center gap-3 rounded-full bg-[#FFF0DF] px-4 py-3 font-heading text-sm font-bold text-[#e9510c] sm:text-base">
-              Welcome to Community Hub
+              {content.badge}
               <span aria-hidden="true" className="size-2.5 rounded-full bg-emerald-500" />
             </span>
           </div>
           <div className="relative mx-auto mb-4 aspect-7/5 w-full max-w-[460px] md:hidden">
             <div className="relative size-full motion-safe:animate-[community-hero-float_7s_ease-in-out_infinite]">
               <Image
-                alt="A diverse group sharing ideas and growing as a supportive community"
+                alt={content.image_alt}
                 className="object-contain drop-shadow-[0_22px_26px_rgba(41,32,28,0.16)]"
                 fill
                 loading="eager"
                 unoptimized
                 sizes="(min-width: 640px) 460px, calc(100vw - 2rem)"
-                src="/A Supportive Community Sticker Badge.png"
+                src={resolveHomepageAsset(content.image_url)}
               />
             </div>
           </div>
           <h1 className="font-heading text-[40px] font-extrabold leading-[1.08] tracking-tight text-[#1f2c4a] sm:text-5xl md:text-4xl lg:text-5xl xl:text-6xl 2xl:text-[64px]">
-            <span className="block">Let&apos;s do it,</span>
+            <span className="block">{content.title_lead}</span>
             <span className="relative block w-fit pb-2 text-transparent bg-linear-to-r from-[#ffad24] via-[#ff751a] to-[#f04416] bg-clip-text">
-              Together we grow
+              {content.title_highlight}
               <span
                 aria-hidden="true"
                 className="absolute -bottom-2 left-[70%] h-1.5 w-28 -rotate-6 rounded-full bg-amber-400"
@@ -174,7 +186,7 @@ export function HeroSection() {
             </span>
           </h1>
           <p className="mt-5 max-w-xl text-sm font-medium leading-6 text-[#586681] sm:text-lg sm:leading-7">
-            Either I Win or I Learn — But I Never Give Up.
+            {content.tagline}
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <Button
@@ -183,7 +195,7 @@ export function HeroSection() {
               size="default"
             >
               <Link href="#activation-plan">
-                Join Our Community
+                {content.primary_button}
                 <ArrowRight aria-hidden="true" />
               </Link>
             </Button>
@@ -196,7 +208,7 @@ export function HeroSection() {
                 <span className="grid size-10 place-items-center rounded-full bg-white shadow-md">
                   <Play aria-hidden="true" className="size-4 fill-current" />
                 </span>
-                Learn More
+                {content.secondary_button}
               </Link>
             </Button>
           </div>
@@ -212,21 +224,21 @@ export function HeroSection() {
               />
               {[
                 {
-                  label: "Total Users",
+                  label: content.stats_labels[0],
                   value: stats?.total_users,
                   icon: UsersRound,
                   iconClass: "text-[#f97316]",
                   markerClass: "bg-[#f59e0b]",
                 },
                 {
-                  label: "Active Users",
+                  label: content.stats_labels[1],
                   value: stats?.active_users,
                   icon: Activity,
                   iconClass: "text-[#16a34a]",
                   markerClass: "bg-[#34d399]",
                 },
                 {
-                  label: "CHP",
+                  label: content.stats_labels[2],
                   value: stats?.total_chp_members,
                   icon: Heart,
                   iconClass: "text-[#8b45d6]",
@@ -245,7 +257,9 @@ export function HeroSection() {
                   <span className="mt-1 block max-w-full truncate font-heading text-4xl font-extrabold leading-none tracking-tight text-[#1f2c4a] sm:text-5xl">
                     {typeof value === "number"
                       ? value.toLocaleString("en-BD")
-                      : "—"}
+                      : statsUnavailable
+                        ? "Unavailable"
+                        : "Loading"}
                   </span>
                   <span className="mt-1 inline-flex max-w-full items-center gap-1 text-[10px] font-semibold leading-none text-[#586681] sm:text-xs">
                     <span
@@ -263,13 +277,13 @@ export function HeroSection() {
           <div className="hero-image-enlarged relative md:-ml-[5%] md:w-[105%] xl:-ml-[10%] xl:w-[110%] 2xl:-ml-[20%] 2xl:w-[120%]">
             <div className="relative aspect-7/5 w-full motion-safe:animate-[community-hero-float_7s_ease-in-out_infinite]">
               <Image
-                alt="A diverse group sharing ideas and growing as a supportive community"
+                alt={content.image_alt}
                 className="object-contain drop-shadow-[0_22px_26px_rgba(41,32,28,0.16)]"
                 fill
                 loading="eager"
                 unoptimized
                 sizes="(min-width: 1280px) calc(50vw - 52px), (min-width: 1024px) calc(50vw - 40px), (min-width: 768px) calc(50vw - 44px), (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2rem)"
-                src="/A Supportive Community Sticker Badge.png"
+                src={resolveHomepageAsset(content.image_url)}
               />
               <div
                 aria-hidden="true"

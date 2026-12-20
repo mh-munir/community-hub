@@ -22,41 +22,51 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import {
+  resolveHomepageAsset,
+  type HomepageContent,
+} from "@/lib/site-content"
 
-const links = [
-  {
-    href: "#home",
-    label: "Home",
-    icon: House,
-    iconClass: "bg-[#e6efff] text-[#3156a6]",
-  },
-  {
-    href: "#activation-plan",
-    label: "Activation Plan",
-    icon: ClipboardList,
-    iconClass: "bg-[#e5f8ee] text-[#17834c]",
-  },
-  {
-    href: "#how-it-works",
-    label: "How It Works",
-    icon: Lightbulb,
-    iconClass: "bg-[#fff0dc] text-[#d17b08]",
-  },
-  {
-    href: "#about",
-    label: "About Us",
-    icon: Info,
-    iconClass: "bg-[#eee9ff] text-[#7252c7]",
-  },
-  {
-    href: "#shop",
-    label: "Our Shop",
-    icon: ShoppingCart,
-    iconClass: "bg-[#e5f8ee] text-[#17834c]",
-  },
-]
+export function MobileNavigation({
+  brand,
+  navigation,
+}: {
+  brand: HomepageContent["brand"]
+  navigation: HomepageContent["navigation"]
+}) {
+  const links = [
+    {
+      href: "#home",
+      label: navigation.home,
+      icon: House,
+      iconClass: "bg-[#e6efff] text-[#3156a6]",
+    },
+    {
+      href: "#activation-plan",
+      label: navigation.activation,
+      icon: ClipboardList,
+      iconClass: "bg-[#e5f8ee] text-[#17834c]",
+    },
+    {
+      href: "#how-it-works",
+      label: navigation.how_it_works,
+      icon: Lightbulb,
+      iconClass: "bg-[#fff0dc] text-[#d17b08]",
+    },
+    {
+      href: "#about",
+      label: navigation.about,
+      icon: Info,
+      iconClass: "bg-[#eee9ff] text-[#7252c7]",
+    },
+    {
+      href: "#shop",
+      label: navigation.shop,
+      icon: ShoppingCart,
+      iconClass: "bg-[#e5f8ee] text-[#17834c]",
+    },
+  ]
 
-export function MobileNavigation() {
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -104,12 +114,13 @@ export function MobileNavigation() {
                 href="#home"
               >
                 <Image
-                  alt="Community Hub"
+                  alt={brand.logo_alt}
                   className="h-auto w-40 object-contain sm:w-44"
-                  height={74}
+                  height={887}
                   priority
-                  src="/community-hub-logo.png"
-                  width={210}
+                  src={resolveHomepageAsset(brand.logo_url)}
+                  width={1774}
+                  unoptimized
                 />
               </SectionAnchor>
             </SheetClose>
@@ -145,7 +156,7 @@ export function MobileNavigation() {
               >
                 <Link href="/login">
                   <LogIn aria-hidden="true" />
-                  Log In
+                  {navigation.login}
                 </Link>
               </Button>
             </SheetClose>
@@ -156,7 +167,7 @@ export function MobileNavigation() {
               >
                 <Link href="/register">
                   <UserRoundPlus aria-hidden="true" />
-                  Sign Up
+                  {navigation.signup}
                 </Link>
               </Button>
             </SheetClose>
