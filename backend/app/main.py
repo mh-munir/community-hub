@@ -1,4 +1,6 @@
 import logging
+import os
+import tempfile
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
@@ -105,7 +107,22 @@ GENERATION_REWARDS = (
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
-MEDIA_DIR = Path(__file__).resolve().parents[1] / "media"
+
+
+def resolve_media_directory() -> Path:
+    configured_dir = os.getenv("MEDIA_DIR")
+    if configured_dir:
+        media_dir = Path(configured_dir)
+    elif os.getenv("VERCEL"):
+        media_dir = Path(tempfile.gettempdir()) / "community-hub-media"
+    else:
+        media_dir = Path(__file__).resolve().parents[1] / "media"
+
+    media_dir.mkdir(parents=True, exist_ok=True)
+    return media_dir
+
+
+MEDIA_DIR = resolve_media_directory()
 MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
 IMAGE_FORMATS = {
     b"\xff\xd8\xff": ".jpg",
@@ -147,7 +164,6 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
 
 
 app = FastAPI(title="Community Hub API", version="0.1.0", lifespan=lifespan)
-MEDIA_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/media", StaticFiles(directory=str(MEDIA_DIR)), name="media")
 
 app.add_middleware(
