@@ -51,7 +51,7 @@ class RegisterRequest(BaseModel):
     phone: str = Field(min_length=7, max_length=32)
     referral_code: str | None = Field(default=None, max_length=64)
     password: str = Field(min_length=8, max_length=128)
-    selected_products: list[str] = Field(min_length=2, max_length=2)
+    selected_products: list[str] = Field(default_factory=list, max_length=2)
     privacy_policy_accepted: bool
 
     @field_validator("full_name")
@@ -77,8 +77,6 @@ class RegisterRequest(BaseModel):
 
     @model_validator(mode="after")
     def validate_registration(self) -> RegisterRequest:
-        if len(set(self.selected_products)) != 2:
-            raise ValueError("Choose two different products.")
         if not self.privacy_policy_accepted:
             raise ValueError("You must accept the Privacy Policy.")
         return self

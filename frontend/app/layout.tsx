@@ -3,6 +3,7 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/manrope";
 import "./globals.css";
 import { SectionAnchorHandler } from "@/components/layout/section-anchor";
+import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
   title: "Community Hub | Building a Brighter Future Together",
@@ -24,6 +25,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         <SectionAnchorHandler />
         {children}
+        <Toaster />
       </body>
     </html>
   );

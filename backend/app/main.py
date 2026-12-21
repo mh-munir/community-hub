@@ -364,21 +364,6 @@ def register(
     response: Response,
     db: Session = Depends(get_db),
 ) -> AuthResponse:
-    available_products = set(
-        db.scalars(
-            select(CatalogProduct.name).where(
-                CatalogProduct.category == "activation",
-                CatalogProduct.is_active.is_(True),
-                CatalogProduct.name.in_(payload.selected_products),
-            )
-        ).all()
-    )
-    if available_products != set(payload.selected_products):
-        raise HTTPException(
-            status_code=422,
-            detail="Choose two available activation products.",
-        )
-
     try:
         user, token = register_user(db, payload)
     except DuplicatePhoneError as exc:

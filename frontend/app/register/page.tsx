@@ -4,7 +4,6 @@ import { ArrowLeft, ShieldCheck, Ticket, UserRound } from "lucide-react"
 import { BangladeshPhoneInput } from "@/components/auth/bangladesh-phone-input"
 import { Checkbox } from "@/components/ui/checkbox"
 import { PasswordField } from "@/components/auth/password-field"
-import { Badge } from "@/components/ui/badge"
 import {
   Card,
   CardContent,
@@ -13,7 +12,6 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { ProductSelection } from "./product-selection"
 import { RegisterForm, RegisterSubmitButton } from "./register-form"
 
 export const metadata: Metadata = {
@@ -23,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function RegisterPage() {
   return (
-    <main className="min-h-screen bg-[#f7faf7] px-4 py-6 sm:px-6 sm:py-10 lg:px-8 lg:py-14">
+    <main className="min-h-screen bg-[#f7faf7] px-4 py-6 sm:px-6 sm:py-10 lg:px-8 lg:py-14 flex items-center justify-center">
       <div className="mx-auto w-full max-w-xl">
         <Link
           className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
@@ -35,10 +33,7 @@ export default function RegisterPage() {
 
         <Card className="border-border/70 bg-white py-0 shadow-sm">
           <CardHeader className="gap-2 px-6 pt-8 sm:px-8 sm:pt-10">
-            <Badge className="w-fit rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary">
-              Create your account
-            </Badge>
-            <CardTitle className="mt-2 font-heading text-3xl font-bold tracking-tight text-[#202c24] sm:text-3xl">
+            <CardTitle className="font-heading text-3xl font-bold tracking-tight text-[#202c24] sm:text-3xl">
               Sign up
             </CardTitle>
             <CardDescription className="text-sm leading-6">
@@ -105,8 +100,6 @@ export default function RegisterPage() {
               <p className="text-xs text-muted-foreground">
                 Use at least 8 characters and make sure both password fields match.
               </p>
-
-              <ProductSelection />
 
               <div className="flex items-start gap-3 text-sm text-foreground">
                 <Checkbox id="privacyPolicy" name="privacyPolicy" required />

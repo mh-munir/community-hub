@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation"
 import { ArrowRight } from "lucide-react"
 import { ApiError, registerUser } from "@/lib/auth-api"
 import { Button } from "@/components/ui/button"
+import { toast } from "sonner"
 
 const RegisterFormContext = createContext({
   isReady: false,
@@ -21,10 +22,8 @@ const RegisterFormContext = createContext({
 
 function isFormComplete(form: HTMLFormElement) {
   const formData = new FormData(form)
-  const selectedProducts = formData.getAll("products")
   return (
     form.checkValidity() &&
-    selectedProducts.length === 2 &&
     formData.get("password") === formData.get("confirmPassword")
   )
 }
@@ -34,7 +33,6 @@ export function RegisterForm({ children }: { children: ReactNode }) {
   const formRef = useRef<HTMLFormElement>(null)
   const [isReady, setIsReady] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [passwordsMismatch, setPasswordsMismatch] = useState(false)
 
   useEffect(() => {
@@ -52,6 +50,12 @@ export function RegisterForm({ children }: { children: ReactNode }) {
     referralInput.value = referralCode.trim().toUpperCase()
   }, [])
 
+  useEffect(() => {
+    if (passwordsMismatch) {
+      toast.error("Passwords do not match.")
+    }
+  }, [passwordsMismatch])
+
   function updateReadiness(form: HTMLFormElement) {
     const formData = new FormData(form)
     const password = String(formData.get("password") ?? "")
@@ -62,7 +66,6 @@ export function RegisterForm({ children }: { children: ReactNode }) {
         password !== confirmation,
     )
     setIsReady(isFormComplete(form))
-    setErrorMessage(null)
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -71,11 +74,10 @@ export function RegisterForm({ children }: { children: ReactNode }) {
     const formData = new FormData(form)
     if (!isFormComplete(form)) {
       setIsReady(false)
-      setErrorMessage("Check the required fields, passwords, and product selections.")
+      toast.error("Check the required fields and make sure both passwords match.")
       return
     }
 
-    setErrorMessage(null)
     setIsSubmitting(true)
     try {
       await registerUser({
@@ -83,12 +85,13 @@ export function RegisterForm({ children }: { children: ReactNode }) {
         phone: String(formData.get("phone") ?? ""),
         referral_code: String(formData.get("referralCode") ?? "").trim() || null,
         password: String(formData.get("password") ?? ""),
-        selected_products: formData.getAll("products").map(String),
+        selected_products: [],
         privacy_policy_accepted: formData.get("privacyPolicy") === "on",
       })
+      toast.success("Account created successfully.")
       router.replace("/dashboard")
     } catch (error) {
-      setErrorMessage(
+      toast.error(
         error instanceof ApiError || error instanceof Error
           ? error.message
           : "Unable to create your account. Please try again.",
@@ -108,20 +111,6 @@ export function RegisterForm({ children }: { children: ReactNode }) {
         ref={formRef}
       >
         {children}
-        {passwordsMismatch && (
-          <p className="text-sm text-red-700">
-            Passwords do not match.
-          </p>
-        )}
-        {errorMessage && (
-          <p
-            aria-live="polite"
-            className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
-            role="alert"
-          >
-            {errorMessage}
-          </p>
-        )}
       </form>
     </RegisterFormContext.Provider>
   )

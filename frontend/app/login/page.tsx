@@ -4,7 +4,6 @@ import { ArrowLeft, ShieldCheck } from "lucide-react"
 import { BangladeshPhoneInput } from "@/components/auth/bangladesh-phone-input"
 import { LoginForm } from "@/components/auth/login-form"
 import { PasswordField } from "@/components/auth/password-field"
-import { Badge } from "@/components/ui/badge"
 import {
   Card,
   CardContent,
@@ -20,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <main className="min-h-screen bg-[#f7faf7] px-4 py-6 sm:px-6 sm:py-10 lg:px-8 lg:py-14">
+    <main className="min-h-screen bg-[#f7faf7] px-4 py-6 sm:px-6 sm:py-10 lg:px-8 lg:py-14 flex items-center justify-center">
       <div className="mx-auto w-full max-w-xl">
         <Link
           className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
@@ -32,10 +31,7 @@ export default function LoginPage() {
 
         <Card className="border-border/70 bg-white py-0 shadow-sm">
           <CardHeader className="gap-2 px-6 pt-8 sm:px-8 sm:pt-10">
-            <Badge className="w-fit rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary">
-              Welcome back
-            </Badge>
-            <CardTitle className="mt-2 font-heading text-3xl font-bold tracking-tight text-[#202c24] sm:text-3xl">
+            <CardTitle className="font-heading text-3xl font-bold tracking-tight text-[#202c24] sm:text-3xl">
               Log in
             </CardTitle>
             <CardDescription className="text-sm leading-6">

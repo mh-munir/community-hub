@@ -182,14 +182,18 @@ class AdminApiTests(unittest.TestCase):
             "phone": "01712345678",
             "referral_code": None,
             "password": "safe-password-123",
-            "selected_products": ["Member Product", "Unconfigured Product"],
+            "selected_products": [],
             "privacy_policy_accepted": True,
         }
-        rejected_registration = self.client.post(
+        registration_without_products = self.client.post(
             "/api/auth/register",
             json=registration_payload,
         )
-        self.assertEqual(rejected_registration.status_code, 422)
+        self.assertEqual(registration_without_products.status_code, 201)
+        self.assertEqual(
+            registration_without_products.json()["user"]["selected_products"],
+            [],
+        )
         second_product = self.client.post(
             "/api/admin/products",
             json={
@@ -208,6 +212,7 @@ class AdminApiTests(unittest.TestCase):
             "Member Product",
             "Second Member Product",
         ]
+        registration_payload["phone"] = "01712345679"
         accepted_registration = self.client.post(
             "/api/auth/register",
             json=registration_payload,

@@ -91,3 +91,17 @@
     width: 117%;
   }
 }
+
+@media (max-width: 640px) {
+  [data-sonner-toaster][data-y-position="bottom"][data-x-position="right"] {
+    right: auto !important;
+    left: 50% !important;
+    bottom: 12px !important;
+    width: calc(100% - 24px) !important;
+    transform: translateX(-50%) !important;
+  }
+
+  [data-sonner-toaster][data-y-position="bottom"] [data-sonner-toast] {
+    width: 100% !important;
+  }
+}

@@ -253,10 +253,9 @@ class AuthServiceTests(unittest.TestCase):
                 ),
             )
 
-    def test_registration_requires_two_products_and_privacy_consent(self) -> None:
-        with self.assertRaises(ValidationError):
-            self.register_request(selected_products=["Botanical Skincare Set"])
-
+    def test_registration_allows_no_products_and_requires_privacy_consent(self) -> None:
+        request = self.register_request(selected_products=[])
+        self.assertEqual(request.selected_products, [])
         with self.assertRaises(ValidationError):
             self.register_request(privacy_policy_accepted=False)
 
